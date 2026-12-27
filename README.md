@@ -1,0 +1,16 @@
+# ISM documentation
+
+Begin with `ism version show`, `ism settings show` and `ism plan show`. These commands help you identify your installation, the selected destination and any pending work.
+
+| Guide | Read online | Download |
+| --- | --- | --- |
+| Browse all 161 commands and menus with examples | [Command reference](Commands.md) | [PDF](ISM-Commands.pdf) |
+| Follow the installation process and explore design decisions | [How ISM works](Architecture.md) | [PDF](ISM-Architecture.pdf) |
+
+The examples are independent. Some require particular ports, an installed release or a configured target. Check the selected disk before resolving any storage changes.
+
+## Source history
+
+[Commit reports](Commits/) record changes to [ISM](https://github.com/Fulgurance/ISM). Reports use `Commits/YYYY-MM-DD_HH-MM-SS_UTC/<full-commit-hash>.pdf`. The folder uses the Git committer time in UTC. Reports created in the same second share a directory. Nine historical reports from 4–5 June 2024 retain their recorded timestamps because their commits were absent from local history. The manuals link to the master branch, which can change after publication.
+
+This review edition describes the split into CoreLibraries.cr and MainLibraries.cr. The proposed kernel isolation changes and eBPF measurement workflow remain under review.

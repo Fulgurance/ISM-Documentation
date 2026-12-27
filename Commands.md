@@ -1,0 +1,2345 @@
+# Command reference
+
+Start with ism version show, ism settings show and ism plan show. Examples are independent. Replace example names and paths with your own. Never run the whole guide as a script.
+
+[Glossary](#glossary)
+
+## Versions
+
+### version (-v)
+
+Show and manage the ISM version.
+
+`ism version [command]`
+
+```sh
+ism version show
+```
+
+Check the installed version before following instructions for another branch.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Version/Version.cr) · [Glossary](#glossary)
+
+### version show (-s)
+
+Display the current ism version.
+
+`ism version show`
+
+```sh
+ism version show
+```
+
+Check the installed version before following instructions for another branch.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Version/Show/Show.cr) · [Glossary](#glossary)
+
+### version switch (-sw)
+
+Switch to a Git revision and rebuild ism.
+
+`ism version switch [revision]`
+
+```sh
+ism version switch master
+```
+
+Switching branches changes the active version. Save your work first.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Version/Switch/Switch.cr) · [Glossary](#glossary)
+
+## Finding software
+
+### software (-so)
+
+Install, configure, and remove software.
+
+`ism software [command]`
+
+```sh
+ism software search python
+```
+
+Search first. Use the full name and version when several entries match.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Software.cr) · [Glossary](#glossary)
+
+### software search (-se)
+
+Search for software by its full or partial name.
+
+`ism software search [softwarename]`
+
+```sh
+ism software search python
+```
+
+Search first. Use the full name and version when several entries match.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Search/Search.cr) · [Glossary](#glossary)
+
+### software show (-s)
+
+Show versions, build options and local patches.
+
+`ism software [name] show`
+
+```sh
+ism software Python show
+```
+
+Search first. Use the full name and version when several entries match.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Show/Show.cr) · [Glossary](#glossary)
+
+## Version exclusions
+
+### software blacklist (-bl)
+
+Prevent installation of a software or one exact version.
+
+`ism software blacklist [name]`
+
+```sh
+ism software blacklist Python-3.13.0
+```
+
+Review the blacklist after changing it. An excluded version may be needed by another package.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Blacklist/Blacklist.cr) · [Glossary](#glossary)
+
+### software unblacklist (-ubl)
+
+Remove the blacklist rule for this name or exact version.
+
+`ism software unblacklist [name]`
+
+```sh
+ism software unblacklist Python-3.13.0
+```
+
+Review the blacklist after changing it. An excluded version may be needed by another package.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Unblacklist/Unblacklist.cr) · [Glossary](#glossary)
+
+### software showblacklist (-sbl)
+
+List blocked software and versions.
+
+`ism software showblacklist`
+
+```sh
+ism software showblacklist
+```
+
+Review the blacklist after changing it. An excluded version may be needed by another package.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ShowBlacklist/ShowBlacklist.cr) · [Glossary](#glossary)
+
+## Dependency choices
+
+### software adddependency (-ad)
+
+Require additional software locally for every release or one version.
+
+`ism software [name] adddependency [dependency]`
+
+```sh
+ism software Firefox adddependency Libxml2
+```
+
+A local rule can affect every version. Specify a version to limit its scope.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/AddDependency/AddDependency.cr) · [Glossary](#glossary)
+
+### software removedependency (-rd)
+
+Remove a local dependency without uninstalling software.
+
+`ism software [name] removedependency [dependency]`
+
+```sh
+ism software Firefox removedependency Libxml2
+```
+
+A local rule can affect every version. Specify a version to limit its scope.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/RemoveDependency/RemoveDependency.cr) · [Glossary](#glossary)
+
+### software excludedependency (-ed)
+
+Skip a mandatory port dependency for this software or release. This can break builds or installed software.
+
+`ism software [name] excludedependency [dependency]`
+
+```sh
+ism software Libreoffice excludedependency Postgresql
+```
+
+A local rule can affect every version. Specify a version to limit its scope.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ExcludeDependency/ExcludeDependency.cr) · [Glossary](#glossary)
+
+### software restoredependency (-rsd)
+
+Remove a local exclusion in the same scope where it was created.
+
+`ism software [name] restoredependency [dependency]`
+
+```sh
+ism software Libreoffice restoredependency Postgresql
+```
+
+A local rule can affect every version. Specify a version to limit its scope.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/RestoreDependency/RestoreDependency.cr) · [Glossary](#glossary)
+
+### software showexcludeddependencies (-sed)
+
+List locally excluded port dependencies by release and scope.
+
+`ism software [name] showexcludeddependencies`
+
+```sh
+ism software Libreoffice showexcludeddependencies
+```
+
+A local rule can affect every version. Specify a version to limit its scope.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ShowExcludedDependencies/ShowExcludedDependencies.cr) · [Glossary](#glossary)
+
+### software showadditionaldependencies (-sad)
+
+List local dependencies and their scope.
+
+`ism software [name] showadditionaldependencies`
+
+```sh
+ism software Firefox showadditionaldependencies
+```
+
+A local rule can affect every version. Specify a version to limit its scope.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ShowAdditionalDependencies/ShowAdditionalDependencies.cr) · [Glossary](#glossary)
+
+## Build environment
+
+### software setbuildvariable (-sbv)
+
+Set a build variable for this software or version.
+
+`ism software [name] setbuildvariable [variable] [value]`
+
+```sh
+ism software Python setbuildvariable CFLAGS "-O2 -pipe"
+```
+
+Inspect existing flags first. Quoting keeps spaces inside one argument.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/SetBuildVariable/SetBuildVariable.cr) · [Glossary](#glossary)
+
+### software unsetbuildvariable (-ubv)
+
+Remove one override and inherit the previous value.
+
+`ism software [name] unsetbuildvariable [variable]`
+
+```sh
+ism software Python unsetbuildvariable CFLAGS
+```
+
+Inspect existing flags first. Quoting keeps spaces inside one argument.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/UnsetBuildVariable/UnsetBuildVariable.cr) · [Glossary](#glossary)
+
+### software showbuildenvironment (-sbe)
+
+Show build variables and where each value comes from.
+
+`ism software [name] showbuildenvironment`
+
+```sh
+ism software Python showbuildenvironment
+```
+
+Inspect existing flags first. Quoting keeps spaces inside one argument.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ShowBuildEnvironment/ShowBuildEnvironment.cr) · [Glossary](#glossary)
+
+### software resetbuildenvironment (-rbe)
+
+Clear all build variables at the selected scope.
+
+`ism software [name] resetbuildenvironment`
+
+```sh
+ism software Python resetbuildenvironment
+```
+
+Inspect existing flags first. Quoting keeps spaces inside one argument.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ResetBuildEnvironment/ResetBuildEnvironment.cr) · [Glossary](#glossary)
+
+## Software inspections
+
+### software showpatches (-sp)
+
+Show patch details and installation records. A name alone selects the latest available version.
+
+`ism software showpatches [softwarename]`
+
+```sh
+ism software showpatches Python
+```
+
+Check the exact release. Different versions can have different security records.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ShowPatches/ShowPatches.cr) · [Glossary](#glossary)
+
+### software showvulnerabilities (-sv)
+
+Show advisories for a software name or version.
+
+`ism software [softwarename] showvulnerabilities`
+
+```sh
+ism software Python-3.13.0 showvulnerabilities
+```
+
+Check the exact release. Different versions can have different security records.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ShowVulnerabilities/ShowVulnerabilities.cr) · [Glossary](#glossary)
+
+### software showsecuritymap (-ssm)
+
+Display the security map for a software name or version.
+
+`ism software [softwarename] showsecuritymap`
+
+```sh
+ism software Python showsecuritymap
+```
+
+Check the exact release. Different versions can have different security records.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ShowSecurityMap/ShowSecurityMap.cr) · [Glossary](#glossary)
+
+## Configuration
+
+### software showconfiguration (-shc)
+
+Display settings for the installed software.
+
+`ism software [softwarename] showconfiguration`
+
+```sh
+ism software Openssh showconfiguration
+```
+
+Review the current value and its history before editing a service setting.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ShowConfiguration/ShowConfiguration.cr) · [Glossary](#glossary)
+
+### software searchconfiguration (-sec)
+
+Find configuration by software, file, keyword or description.
+
+`ism software [optional software] searchconfiguration [query]`
+
+```sh
+ism software Openssh searchconfiguration MaxAuthTries
+```
+
+Review the current value and its history before editing a service setting.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/SearchConfiguration/SearchConfiguration.cr) · [Glossary](#glossary)
+
+### software showconfigurationhistory (-sch)
+
+Show recorded configuration changes.
+
+`ism software [optional software] showconfigurationhistory [all or keyword]`
+
+```sh
+ism software Openssh showconfigurationhistory MaxAuthTries
+```
+
+Review the current value and its history before editing a service setting.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ShowConfigurationHistory/ShowConfigurationHistory.cr) · [Glossary](#glossary)
+
+### software reviewconfiguration (-rc)
+
+Acknowledge a change without modifying the configuration.
+
+`ism software [softwarename] reviewconfiguration [keyword]`
+
+```sh
+ism software Openssh reviewconfiguration MaxAuthTries
+```
+
+Review the current value and its history before editing a service setting.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ReviewConfiguration/ReviewConfiguration.cr) · [Glossary](#glossary)
+
+### software setconfiguration (-stc)
+
+Set a validated value. Omit the value to enter it interactively. Secrets require hidden input.
+
+`ism software [softwarename] setconfiguration [keyword] [value]`
+
+```sh
+ism software Openssh setconfiguration MaxAuthTries 5
+```
+
+Review the current value and its history before editing a service setting.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/SetConfiguration/SetConfiguration.cr) · [Glossary](#glossary)
+
+### software resetconfiguration (-rsc)
+
+Restore the declared default or remove the explicit setting.
+
+`ism software [softwarename] resetconfiguration [keyword]`
+
+```sh
+ism software Openssh resetconfiguration MaxAuthTries
+```
+
+Review the current value and its history before editing a service setting.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ResetConfiguration/ResetConfiguration.cr) · [Glossary](#glossary)
+
+### software editconfiguration (-edc)
+
+Edit multiple settings interactively and review them before saving.
+
+`ism software [softwarename] editconfiguration`
+
+```sh
+ism software Openssh editconfiguration
+```
+
+Review the current value and its history before editing a service setting.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/EditConfiguration/EditConfiguration.cr) · [Glossary](#glossary)
+
+## Installation and updates
+
+### software update (-u)
+
+Review available updates for installed software and confirm the installation plan.
+
+`ism software update [name] ...`
+
+```sh
+ism software update Python
+```
+
+Review the affected packages and versions before confirming.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Update/Update.cr) · [Glossary](#glossary)
+
+### software install (-i)
+
+Install software and retain explicit requests in the plan.
+
+`ism software install [softwarename] ...`
+
+```sh
+ism software install Python
+```
+
+Review the affected packages and versions before confirming.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Install/Install.cr) · [Glossary](#glossary)
+
+### software installtemporary (-it)
+
+Install without retaining a new request. Plan cleanup may remove unused software.
+
+`ism software installtemporary [softwarename] ...`
+
+```sh
+ism software installtemporary Python
+```
+
+Cleanup may remove a temporary installation when other software no longer needs it.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/InstallTemporary/InstallTemporary.cr) · [Glossary](#glossary)
+
+### software installwithoutcheckpoint (-iwc)
+
+Start requested builds from scratch. Dependencies can resume. Save new checkpoints and record explicit requests in the plan.
+
+`ism software installwithoutcheckpoint [softwarename] ...`
+
+```sh
+ism software installwithoutcheckpoint Python
+```
+
+Review the affected packages and versions before confirming.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/InstallWithoutCheckpoint/InstallWithoutCheckpoint.cr) · [Glossary](#glossary)
+
+### software uninstall (-ui)
+
+Remove one or more installed softwares. Specify a version to select it explicitly.
+
+`ism software uninstall [softwarename] ...`
+
+```sh
+ism software uninstall Python
+```
+
+Review the affected packages and versions before confirming.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Uninstall/Uninstall.cr) · [Glossary](#glossary)
+
+### software rebuild (-r)
+
+Rebuild installed software without changing explicit requests.
+
+`ism software rebuild [name] ...`
+
+```sh
+ism software rebuild Firefox
+```
+
+Review the affected packages and versions before confirming.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Rebuild/Rebuild.cr) · [Glossary](#glossary)
+
+## Options and patches
+
+### software selectdependency (-sd)
+
+Select one of the mutually exclusive dependencies.
+
+`ism software [softwarename] selectdependency [dependencyname]`
+
+```sh
+ism software Example selectdependency OpenSSL
+```
+
+Illustrative recipe only. Replace Example and OpenSSL with a real package and one of its declared alternatives.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/SelectDependency/SelectDependency.cr) · [Glossary](#glossary)
+
+### software enableoption (-eo)
+
+Enable a software option.
+
+`ism software [softwarename] enableoption [optionname]`
+
+```sh
+ism software Python enableoption Sqlite
+```
+
+Use a choice listed by the port. Check the next plan for changes to dependencies.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/EnableOption/EnableOption.cr) · [Glossary](#glossary)
+
+### software disableoption (-do)
+
+Disable a software option.
+
+`ism software [softwarename] disableoption [optionname]`
+
+```sh
+ism software Python disableoption Sqlite
+```
+
+Use a choice listed by the port. Check the next plan for changes to dependencies.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/DisableOption/DisableOption.cr) · [Glossary](#glossary)
+
+### software addpatch (-ap)
+
+Add a local .patch file and its matching .inf descriptor for this version.
+
+`ism software [softwarename-version] addpatch [patchpath]`
+
+```sh
+ism software Python-3.13.0 addpatch ./Fix.patch
+```
+
+Use a choice listed by the port. Check the next plan for changes to dependencies.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/AddPatch/AddPatch.cr) · [Glossary](#glossary)
+
+### software deletepatch (-dp)
+
+Remove a local patch and its descriptor for this version.
+
+`ism software [softwarename-version] deletepatch [patchname]`
+
+```sh
+ism software Python-3.13.0 deletepatch Fix.patch
+```
+
+Use a choice listed by the port. Check the next plan for changes to dependencies.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/DeletePatch/DeletePatch.cr) · [Glossary](#glossary)
+
+## Plans
+
+### plan (-pl)
+
+Review and apply changes to your system.
+
+`ism plan [command]`
+
+```sh
+ism plan show
+```
+
+Check pending storage and software changes together before confirming.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Plan/Plan.cr) · [Glossary](#glossary)
+
+### plan show (-s)
+
+Compare selected and applied components.
+
+`ism plan show`
+
+```sh
+ism plan show
+```
+
+Check pending storage and software changes together before confirming.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Plan/Show/Show.cr) · [Glossary](#glossary)
+
+### plan resolve (-r)
+
+Apply the selected configuration.
+
+`ism plan resolve`
+
+```sh
+ism plan resolve
+```
+
+This can apply destructive disk changes. Confirm the disk identity and backups first.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Plan/Resolve/Resolve.cr) · [Glossary](#glossary)
+
+### plan update (-u)
+
+Apply changes and update installed software.
+
+`ism plan update`
+
+```sh
+ism plan update
+```
+
+Check pending storage and software changes together before confirming.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Plan/Update/Update.cr) · [Glossary](#glossary)
+
+### plan clean (-c)
+
+Review and remove unneeded software.
+
+`ism plan clean`
+
+```sh
+ism plan clean
+```
+
+Cleanup can remove unused build tools. Pending storage requests remain separate.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Plan/Clean/Clean.cr) · [Glossary](#glossary)
+
+## Storage
+
+### storage (-st)
+
+Inspect devices and plan the installation layout.
+
+`ism storage [command]`
+
+```sh
+ism storage show
+```
+
+Check the model and capacity. Device names can change after reboot.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Storage/Storage.cr) · [Glossary](#glossary)
+
+### storage show (-s)
+
+Inspect storage and the selected installation target.
+
+`ism storage show [device]`
+
+```sh
+ism storage show /dev/sda
+```
+
+Check the model and capacity. Device names can change after reboot.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Storage/Show/Show.cr) · [Glossary](#glossary)
+
+### storage plan (-p)
+
+Review, replace, remove or save a storage proposal.
+
+`ism storage plan [device] [withMountPoint=path:filesystem:size] [options]`
+
+```sh
+ism storage plan /dev/sda withMountPoint=/:Ext4:100GiB
+```
+
+The device is an example. Saving the proposal leaves disk work pending until plan resolution.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Storage/Plan/Plan.cr) · [Glossary](#glossary)
+
+## Environment
+
+### environment (-e)
+
+Inspect environment providers and manage administrator preferences.
+
+`ism environment [command]`
+
+```sh
+ism environment search java
+```
+
+Search permitted variables before changing the build environment.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Environment/Environment.cr) · [Glossary](#glossary)
+
+### environment show (-s)
+
+Show system and build variables.
+
+`ism environment show`
+
+```sh
+ism environment show
+```
+
+Search permitted variables before changing the build environment.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Environment/Show/Show.cr) · [Glossary](#glossary)
+
+### environment search (-se)
+
+Find variables and providers.
+
+`ism environment search [query]`
+
+```sh
+ism environment search java
+```
+
+Search permitted variables before changing the build environment.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Environment/Search/Search.cr) · [Glossary](#glossary)
+
+### environment set (-set)
+
+Set a permitted value.
+
+`ism environment set [variable] [value]`
+
+```sh
+ism environment set CFLAGS "-O2 -pipe"
+```
+
+Search permitted variables before changing the build environment.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Environment/Set/Set.cr) · [Glossary](#glossary)
+
+### environment reset (-r)
+
+Restore automatic selection.
+
+`ism environment reset [variable]`
+
+```sh
+ism environment reset CFLAGS
+```
+
+Search permitted variables before changing the build environment.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Environment/Reset/Reset.cr) · [Glossary](#glossary)
+
+## Components
+
+### component (-c)
+
+Inspect and configure the components of your system.
+
+`ism component [name] [action]`
+
+```sh
+ism component show
+```
+
+Search for the component value first. Check the pending plan after changing it.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Component/Component.cr) · [Glossary](#glossary)
+
+### component show (-s)
+
+View current selections.
+
+`ism component [name] show`
+
+```sh
+ism component show
+```
+
+Search for the component value first. Check the pending plan after changing it.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Component/Show/Show.cr) · [Glossary](#glossary)
+
+### component setupall (-sa)
+
+Fill unset components from available defaults.
+
+`ism component setupall`
+
+```sh
+ism component setupall
+```
+
+Existing choices are preserved. A missing provider can leave a selection unset.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Component/SetupAll/SetupAll.cr) · [Glossary](#glossary)
+
+### component search (-se)
+
+Find languages or timezones
+
+`ism component [name] search [query]`
+
+```sh
+ism component Language search english
+```
+
+Search for the component value first. Check the pending plan after changing it.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Component/Search/Search.cr) · [Glossary](#glossary)
+
+### component enable (-e)
+
+Enable a choice, replacing a single selection if necessary.
+
+`ism component [name] enable [value]`
+
+```sh
+ism component FileSystem enable Btrfs
+```
+
+Search for the component value first. Check the pending plan after changing it.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Component/Enable/Enable.cr) · [Glossary](#glossary)
+
+### component disable (-d)
+
+Disable a choice.
+
+`ism component [name] disable [value]`
+
+```sh
+ism component FileSystem disable Btrfs
+```
+
+Search for the component value first. Check the pending plan after changing it.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Component/Disable/Disable.cr) · [Glossary](#glossary)
+
+### component setDefault (-sd)
+
+Select the sole choice or enable a preferred choice.
+
+`ism component [name] setDefault [value]`
+
+```sh
+ism component Language setDefault English/UK
+```
+
+A valid preference also enables the selected value.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Component/SetDefault/SetDefault.cr) · [Glossary](#glossary)
+
+## Implementations
+
+### implementation (-i)
+
+Find the software that supplies a required feature.
+
+`ism implementation [name] [action]`
+
+```sh
+ism implementation show
+```
+
+Check which provider satisfies a selected implementation.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Implementation/Implementation.cr) · [Glossary](#glossary)
+
+### implementation show (-s)
+
+List implementations or inspect one.
+
+`ism implementation [name] show`
+
+```sh
+ism implementation show
+```
+
+Check which provider satisfies a selected implementation.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Implementation/Show/Show.cr) · [Glossary](#glossary)
+
+## Kernel
+
+### kernel (-k)
+
+Manage the selected kernel configuration.
+
+`ism kernel [command]`
+
+```sh
+ism kernel search CONFIG_USB
+```
+
+Verify boot and storage requirements before removing kernel support.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Kernel/Kernel.cr) · [Glossary](#glossary)
+
+### kernel enable (-e)
+
+Enable a kernel option or set its value while preserving software requirements.
+
+`ism kernel enable [kerneloption]`
+
+```sh
+ism kernel enable CONFIG_BTRFS_FS
+```
+
+Verify boot and storage requirements before removing kernel support.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Kernel/Enable/Enable.cr) · [Glossary](#glossary)
+
+### kernel disable (-d)
+
+Disable a Boolean or tristate kernel option if software requirements allow it.
+
+`ism kernel disable [kerneloption]`
+
+```sh
+ism kernel disable CONFIG_BTRFS_FS
+```
+
+Verify boot and storage requirements before removing kernel support.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Kernel/Disable/Disable.cr) · [Glossary](#glossary)
+
+### kernel search (-s)
+
+Search kernel symbols and show their descriptions, supported states and current values.
+
+`ism kernel search [kerneloption]`
+
+```sh
+ism kernel search CONFIG_USB
+```
+
+Verify boot and storage requirements before removing kernel support.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Kernel/Search/Search.cr) · [Glossary](#glossary)
+
+## Ports
+
+### port (-p)
+
+Manage ISM ports.
+
+`ism port [command]`
+
+```sh
+ism port search Web
+```
+
+Use a trusted repository. Synchronise it before searching for new releases.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Port/Port.cr) · [Glossary](#glossary)
+
+### port open (-o)
+
+Register a remote port by URL or a local port by directory.
+
+`ism port open [url or path]`
+
+```sh
+ism port open https://github.com/Fulgurance/WebBrowsers-Main
+```
+
+Use a trusted repository. Synchronise it before searching for new releases.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Port/Open/Open.cr) · [Glossary](#glossary)
+
+### port close (-c)
+
+Close a registered port by name.
+
+`ism port close [portname]`
+
+```sh
+ism port close WebBrowsers-Main
+```
+
+Use a trusted repository. Synchronise it before searching for new releases.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Port/Close/Close.cr) · [Glossary](#glossary)
+
+### port synchronize (-sy)
+
+Refresh the software catalogue from remote ports and local directories.
+
+`ism port synchronize`
+
+```sh
+ism port synchronize
+```
+
+Refreshes open repositories. Check pending defaults again if new providers became available.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Port/Synchronize/Synchronize.cr) · [Glossary](#glossary)
+
+### port search (-s)
+
+Search registered ports by full or partial name.
+
+`ism port search [portname]`
+
+```sh
+ism port search Web
+```
+
+Use a trusted repository. Synchronise it before searching for new releases.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Port/Search/Search.cr) · [Glossary](#glossary)
+
+## Security controls
+
+### security (-sc)
+
+Manage system security.
+
+`ism security [command]`
+
+```sh
+ism security show
+```
+
+Inspect the protection first. A host change can take effect immediately.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Security.cr) · [Glossary](#glossary)
+
+### security show (-s)
+
+Display policy values or explain one protection.
+
+`ism security show [host|target|protection]`
+
+```sh
+ism security show dependencyimages
+```
+
+Inspect the protection first. A host change can take effect immediately.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Show/Show.cr) · [Glossary](#glossary)
+
+### security set (-se)
+
+Set Required, Automatic or Disabled.
+
+`ism security set <host|target> <protection> <state>`
+
+```sh
+ism security set host vulnerabilitychecks automatic
+```
+
+Inspect the protection first. A host change can take effect immediately.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Set/Set.cr) · [Glossary](#glossary)
+
+### security reset (-r)
+
+Restore minimal defaults.
+
+`ism security reset <host|target> [protection]`
+
+```sh
+ism security reset target
+```
+
+Inspect the protection first. A host change can take effect immediately.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Reset/Reset.cr) · [Glossary](#glossary)
+
+### security history (-h)
+
+Show protections recorded at installation.
+
+`ism security history <software> [...]`
+
+```sh
+ism security history Bash
+```
+
+Inspect the protection first. A host change can take effect immediately.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/History/History.cr) · [Glossary](#glossary)
+
+## Profiles
+
+### security profile (-p)
+
+Manage independent security snapshots.
+
+`ism security profile [command]`
+
+```sh
+ism security profile list
+```
+
+Applying a profile copies its choices. Later edits leave earlier copies alone.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Profile/Profile.cr) · [Glossary](#glossary)
+
+### security profile list (-l)
+
+List saved profiles.
+
+`ism security profile list`
+
+```sh
+ism security profile list
+```
+
+Applying a profile copies its choices. Later edits leave earlier copies alone.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Profile/List/List.cr) · [Glossary](#glossary)
+
+### security profile show (-s)
+
+Inspect a saved profile.
+
+`ism security profile show <name>`
+
+```sh
+ism security profile show Workstation
+```
+
+Applying a profile copies its choices. Later edits leave earlier copies alone.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Profile/Show/Show.cr) · [Glossary](#glossary)
+
+### security profile save (-sa)
+
+Save a policy snapshot.
+
+`ism security profile save <name> <host|target>`
+
+```sh
+ism security profile save Workstation host
+```
+
+Applying a profile copies its choices. Later edits leave earlier copies alone.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Profile/Save/Save.cr) · [Glossary](#glossary)
+
+### security profile apply (-a)
+
+Copy a saved policy into a configuration.
+
+`ism security profile apply <name> <host|target>`
+
+```sh
+ism security profile apply Workstation target
+```
+
+Applying a profile copies its choices. Later edits leave earlier copies alone.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Profile/Apply/Apply.cr) · [Glossary](#glossary)
+
+### security profile delete (-d)
+
+Delete a snapshot without changing active settings.
+
+`ism security profile delete <name>`
+
+```sh
+ism security profile delete Workstation
+```
+
+Applying a profile copies its choices. Later edits leave earlier copies alone.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Profile/Delete/Delete.cr) · [Glossary](#glossary)
+
+## Audit and verification
+
+### security audit (-a)
+
+Check installed software against the available security advisories.
+
+`ism security audit`
+
+```sh
+ism security audit
+```
+
+Check both advisories and installed files. They answer different questions.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Audit/Audit.cr) · [Glossary](#glossary)
+
+### security verify (-v)
+
+Verify installed files against authenticated installation records.
+
+`ism security verify [software ...]`
+
+```sh
+ism security verify
+```
+
+Check both advisories and installed files. They answer different questions.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Verify/Verify.cr) · [Glossary](#glossary)
+
+## Keyring and locking
+
+### security keyring (-k)
+
+Manage accepted software public keys.
+
+`ism security keyring [command]`
+
+```sh
+ism security keyring list
+```
+
+Check key identities and keep an independent recovery method before changing trust.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Keyring/Keyring.cr) · [Glossary](#glossary)
+
+### security keyring list (-l)
+
+List accepted public keys and their numbers.
+
+`ism security keyring list`
+
+```sh
+ism security keyring list
+```
+
+Check key identities and keep an independent recovery method before changing trust.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Keyring/List/List.cr) · [Glossary](#glossary)
+
+### security keyring add (-a)
+
+Import a public key from a local INF file or a URL.
+
+`ism security keyring add [path or url]`
+
+```sh
+ism security keyring add ./PublicKey.inf
+```
+
+Check key identities and keep an independent recovery method before changing trust.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Keyring/Add/Add.cr) · [Glossary](#glossary)
+
+### security keyring delete (-d)
+
+Delete a key by its number. Run ism security keyring list first.
+
+`ism security keyring delete [number]`
+
+```sh
+ism security keyring delete 2
+```
+
+The number is an example. List keys again before deleting a key.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Keyring/Delete/Delete.cr) · [Glossary](#glossary)
+
+### security locksystem (-l)
+
+Lock access to protected library and executable directories.
+
+`ism security locksystem`
+
+```sh
+ism security locksystem
+```
+
+Check key identities and keep an independent recovery method before changing trust.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/LockSystem/LockSystem.cr) · [Glossary](#glossary)
+
+### security unlocksystem (-u)
+
+Unlock access to protected library and executable directories.
+
+`ism security unlocksystem`
+
+```sh
+ism security unlocksystem
+```
+
+Check key identities and keep an independent recovery method before changing trust.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/UnlockSystem/UnlockSystem.cr) · [Glossary](#glossary)
+
+## Settings
+
+### settings (-se)
+
+Configure ISM settings.
+
+`ism settings [command]`
+
+```sh
+ism settings show
+```
+
+Confirm the target path before applying any changes.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Settings.cr) · [Glossary](#glossary)
+
+### settings show (-s)
+
+Display current settings for the host and target.
+
+`ism settings show`
+
+```sh
+ism settings show
+```
+
+Confirm the target path before applying any changes.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Show/Show.cr) · [Glossary](#glossary)
+
+### settings settargetpath (-st)
+
+Set the target path for installation.
+
+`ism settings settargetpath [path]`
+
+```sh
+ism settings settargetpath /mnt/ism
+```
+
+Choose a dedicated destination. Never assume that an empty directory is a mounted disk.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/SetTargetPath/SetTargetPath.cr) · [Glossary](#glossary)
+
+## Host settings
+
+### settings host (-h)
+
+Configure the host.
+
+`ism settings host [command]`
+
+```sh
+ism settings host setname MyLinux
+```
+
+This affects the machine running ISM. Inspect the current setting first.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/Host.cr) · [Glossary](#glossary)
+
+### settings host setsecurityseverity (-ss)
+
+Set the host security severity to low, medium, high or critical.
+
+`ism settings host setsecurityseverity [severity]`
+
+```sh
+ism settings host setsecurityseverity high
+```
+
+Host setting. Choose the lowest advisory severity you want to act on.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetSecuritySeverity/SetSecuritySeverity.cr) · [Glossary](#glossary)
+
+### settings host setsecuritypolicy (-sp)
+
+Set the host security policy to permissive, interactive or strict.
+
+`ism settings host setsecuritypolicy [policy]`
+
+```sh
+ism settings host setsecuritypolicy strict
+```
+
+Host setting. Check how ISM should respond to an advisory.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetSecurityPolicy/SetSecurityPolicy.cr) · [Glossary](#glossary)
+
+### settings host setdefaultmirror (-sdm)
+
+Set the mirror name for the host.
+
+`ism settings host setdefaultmirror [mirror]`
+
+```sh
+ism settings host setdefaultmirror Uk
+```
+
+Host setting. Use a configured mirror name.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetDefaultMirror/SetDefaultMirror.cr) · [Glossary](#glossary)
+
+### settings host enablebuildkerneloptionsasmodule (-ebkoam)
+
+Enable the preference for loadable modules for the host. Explicit requirements take priority.
+
+`ism settings host enablebuildkerneloptionsasmodule`
+
+```sh
+ism settings host enablebuildkerneloptionsasmodule
+```
+
+Host setting. Check boot-critical drivers before selecting modules.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/EnableBuildKernelOptionsAsModule/EnableBuildKernelOptionsAsModule.cr) · [Glossary](#glossary)
+
+### settings host disablebuildkerneloptionsasmodule (-dbkoam)
+
+Disable the preference for loadable modules for the host. Explicit requirements take priority.
+
+`ism settings host disablebuildkerneloptionsasmodule`
+
+```sh
+ism settings host disablebuildkerneloptionsasmodule
+```
+
+Host setting. Check boot-critical drivers before changing module preferences.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/DisableBuildKernelOptionsAsModule/DisableBuildKernelOptionsAsModule.cr) · [Glossary](#glossary)
+
+### settings host enableautobuildkernel (-eabk)
+
+Enable automatic kernel rebuilds when software requirements change for the host.
+
+`ism settings host enableautobuildkernel`
+
+```sh
+ism settings host enableautobuildkernel
+```
+
+Host setting. Review pending kernel changes first.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/EnableAutoBuildKernel/EnableAutoBuildKernel.cr) · [Glossary](#glossary)
+
+### settings host disableautobuildkernel (-dabk)
+
+Disable automatic kernel rebuilds when software requirements change for the host.
+
+`ism settings host disableautobuildkernel`
+
+```sh
+ism settings host disableautobuildkernel
+```
+
+Host setting. Plan how to build future kernel changes manually.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/DisableAutoBuildKernel/DisableAutoBuildKernel.cr) · [Glossary](#glossary)
+
+### settings host enableautodeployservices (-eads)
+
+Enable automatic service deployment for the host.
+
+`ism settings host enableautodeployservices`
+
+```sh
+ism settings host enableautodeployservices
+```
+
+Host setting. Check which services the software provides.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/EnableAutoDeployServices/EnableAutoDeployServices.cr) · [Glossary](#glossary)
+
+### settings host disableautodeployservices (-dads)
+
+Disable automatic service deployment for the host.
+
+`ism settings host disableautodeployservices`
+
+```sh
+ism settings host disableautodeployservices
+```
+
+Host setting. Check whether services will need manual setup.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/DisableAutoDeployServices/DisableAutoDeployServices.cr) · [Glossary](#glossary)
+
+### settings host setbuildjobs (-sbj)
+
+Set parallel build jobs for the host. Use a positive integer.
+
+`ism settings host setbuildjobs N`
+
+```sh
+ism settings host setbuildjobs 8
+```
+
+Host setting. Lower this number if builds run out of memory.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetBuildJobs/SetBuildJobs.cr) · [Glossary](#glossary)
+
+### settings host setbuildoptions (-sbo)
+
+Set the compiler flags for the host.
+
+`ism settings host setbuildoptions [flags]`
+
+```sh
+ism settings host setbuildoptions "-O2 -march=native -pipe"
+```
+
+Host setting. Avoid -march=native if the destination CPU differs.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetBuildOptions/SetBuildOptions.cr) · [Glossary](#glossary)
+
+### settings host setarchitecture (-sar)
+
+Set the architecture for the host.
+
+`ism settings host setarchitecture [architecture]`
+
+```sh
+ism settings host setarchitecture x86_64
+```
+
+Host setting. Match the processor that will run the result.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetArchitecture/SetArchitecture.cr) · [Glossary](#glossary)
+
+### settings host setvendor (-sve)
+
+Set the vendor for the host.
+
+`ism settings host setvendor [vendor]`
+
+```sh
+ism settings host setvendor pc
+```
+
+Host setting. This identifies the vendor in the build triplet.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetVendor/SetVendor.cr) · [Glossary](#glossary)
+
+### settings host setoperatingsystem (-so)
+
+Set the operating system for the host.
+
+`ism settings host setoperatingsystem [operatingsystem]`
+
+```sh
+ism settings host setoperatingsystem linux
+```
+
+Host setting. Use the operating system name expected by the toolchain.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetOperatingSystem/SetOperatingSystem.cr) · [Glossary](#glossary)
+
+### settings host setabi (-sa)
+
+Set the ABI for the host.
+
+`ism settings host setabi [abi]`
+
+```sh
+ism settings host setabi gnu
+```
+
+Host setting. The ABI determines how compiled code works with system libraries.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetAbi/SetAbi.cr) · [Glossary](#glossary)
+
+### settings host setname (-sn)
+
+Set the name for the host.
+
+`ism settings host setname [name]`
+
+```sh
+ism settings host setname MyLinux
+```
+
+Host setting. Use a short distribution name.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetName/SetName.cr) · [Glossary](#glossary)
+
+### settings host setfullname (-sfn)
+
+Set the full name for the host.
+
+`ism settings host setfullname [fullname]`
+
+```sh
+ism settings host setfullname "My Linux Distribution"
+```
+
+Host setting. Quote a display name that includes spaces.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetFullName/SetFullName.cr) · [Glossary](#glossary)
+
+### settings host setid (-si)
+
+Set the ID for the host.
+
+`ism settings host setid [id]`
+
+```sh
+ism settings host setid mylinux
+```
+
+Host setting. Choose a stable identifier for scripts.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetId/SetId.cr) · [Glossary](#glossary)
+
+### settings host setrelease (-sr)
+
+Set the release for the host.
+
+`ism settings host setrelease [release]`
+
+```sh
+ism settings host setrelease 1
+```
+
+Host setting. Use the distribution release label.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetRelease/SetRelease.cr) · [Glossary](#glossary)
+
+### settings host setcodename (-scn)
+
+Set the code name for the host.
+
+`ism settings host setcodename [codename]`
+
+```sh
+ism settings host setcodename Aurora
+```
+
+Host setting. Give this release a memorable name.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetCodeName/SetCodeName.cr) · [Glossary](#glossary)
+
+### settings host setdescription (-sd)
+
+Set the description for the host.
+
+`ism settings host setdescription [description]`
+
+```sh
+ism settings host setdescription "My Linux Distribution"
+```
+
+Host setting. Quote a description containing spaces.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetDescription/SetDescription.cr) · [Glossary](#glossary)
+
+### settings host setversion (-sv)
+
+Set the version for the host.
+
+`ism settings host setversion [version]`
+
+```sh
+ism settings host setversion 1.0
+```
+
+Host setting. Use the version displayed to people.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetVersion/SetVersion.cr) · [Glossary](#glossary)
+
+### settings host setversionid (-svi)
+
+Set the version ID for the host.
+
+`ism settings host setversionid [versionid]`
+
+```sh
+ism settings host setversionid 1.0
+```
+
+Host setting. Keep this version identifier predictable for scripts.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetVersionId/SetVersionId.cr) · [Glossary](#glossary)
+
+### settings host setansicolor (-sac)
+
+Set the ANSI colour for the host.
+
+`ism settings host setansicolor [ansicolor]`
+
+```sh
+ism settings host setansicolor "1;32"
+```
+
+Host setting. Quote the terminal colour sequence as one value.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetAnsiColor/SetAnsiColor.cr) · [Glossary](#glossary)
+
+### settings host setcpename (-scpe)
+
+Set the CPE name for the host.
+
+`ism settings host setcpename [cpename]`
+
+```sh
+ism settings host setcpename cpe:/o:example:mylinux:1.0
+```
+
+Host setting. Use the platform identifier assigned to your distribution.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetCpeName/SetCpeName.cr) · [Glossary](#glossary)
+
+### settings host sethomeurl (-shu)
+
+Set the home URL for the host.
+
+`ism settings host sethomeurl [homeurl]`
+
+```sh
+ism settings host sethomeurl https://example.org
+```
+
+Host setting. Replace example.org with your project site.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetHomeUrl/SetHomeUrl.cr) · [Glossary](#glossary)
+
+### settings host setsupporturl (-ssu)
+
+Set the support URL for the host.
+
+`ism settings host setsupporturl [supporturl]`
+
+```sh
+ism settings host setsupporturl https://example.org/support
+```
+
+Host setting. Direct users to the support page.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetSupportUrl/SetSupportUrl.cr) · [Glossary](#glossary)
+
+### settings host setbugreporturl (-sbru)
+
+Set the bug report URL for the host.
+
+`ism settings host setbugreporturl [bugreporturl]`
+
+```sh
+ism settings host setbugreporturl https://example.org/issues
+```
+
+Host setting. Use a page where users can report problems.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetBugReportUrl/SetBugReportUrl.cr) · [Glossary](#glossary)
+
+### settings host setprivacypolicyurl (-sppu)
+
+Set the privacy policy URL for the host.
+
+`ism settings host setprivacypolicyurl [privacypolicyurl]`
+
+```sh
+ism settings host setprivacypolicyurl https://example.org/privacy
+```
+
+Host setting. Link the applicable privacy notice.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetPrivacyPolicyUrl/SetPrivacyPolicyUrl.cr) · [Glossary](#glossary)
+
+### settings host setbuildid (-sbi)
+
+Set the build ID for the host.
+
+`ism settings host setbuildid [buildid]`
+
+```sh
+ism settings host setbuildid 20261215
+```
+
+Host setting. Identify the particular build within a release.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetBuildId/SetBuildId.cr) · [Glossary](#glossary)
+
+### settings host setvariant (-sva)
+
+Set the variant for the host.
+
+`ism settings host setvariant [variant]`
+
+```sh
+ism settings host setvariant Desktop
+```
+
+Host setting. Use the edition name readers will see.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetVariant/SetVariant.cr) · [Glossary](#glossary)
+
+### settings host setvariantid (-svai)
+
+Set the variant ID for the host.
+
+`ism settings host setvariantid [variantid]`
+
+```sh
+ism settings host setvariantid desktop
+```
+
+Host setting. Keep the edition identifier stable for tools.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetVariantId/SetVariantId.cr) · [Glossary](#glossary)
+
+## Target settings
+
+### settings target (-t)
+
+Configure the target.
+
+`ism settings target [command]`
+
+```sh
+ism settings target setname "My Linux"
+```
+
+This change is pending for the destination. Review it with ism plan show.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/Target.cr) · [Glossary](#glossary)
+
+### settings target setsecurityseverity (-ss)
+
+Set the target security severity to low, medium, high or critical.
+
+`ism settings target setsecurityseverity [severity]`
+
+```sh
+ism settings target setsecurityseverity high
+```
+
+Pending target setting. Choose the lowest advisory severity you want to act on.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetSecuritySeverity/SetSecuritySeverity.cr) · [Glossary](#glossary)
+
+### settings target setsecuritypolicy (-sp)
+
+Set the target security policy to permissive, interactive or strict.
+
+`ism settings target setsecuritypolicy [policy]`
+
+```sh
+ism settings target setsecuritypolicy strict
+```
+
+Pending target setting. Check how ISM should respond to an advisory.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetSecurityPolicy/SetSecurityPolicy.cr) · [Glossary](#glossary)
+
+### settings target setdefaultmirror (-sdm)
+
+Set the mirror name for the target.
+
+`ism settings target setdefaultmirror [mirror]`
+
+```sh
+ism settings target setdefaultmirror Uk
+```
+
+Pending target setting. Use a configured mirror name.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetDefaultMirror/SetDefaultMirror.cr) · [Glossary](#glossary)
+
+### settings target enablebuildkerneloptionsasmodule (-ebkoam)
+
+Enable the preference for loadable modules for the target. Explicit requirements take priority.
+
+`ism settings target enablebuildkerneloptionsasmodule`
+
+```sh
+ism settings target enablebuildkerneloptionsasmodule
+```
+
+Pending target setting. Check boot-critical drivers before selecting modules.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/EnableBuildKernelOptionsAsModule/EnableBuildKernelOptionsAsModule.cr) · [Glossary](#glossary)
+
+### settings target disablebuildkerneloptionsasmodule (-dbkoam)
+
+Disable the preference for loadable modules for the target. Explicit requirements take priority.
+
+`ism settings target disablebuildkerneloptionsasmodule`
+
+```sh
+ism settings target disablebuildkerneloptionsasmodule
+```
+
+Pending target setting. Check boot-critical drivers before changing module preferences.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/DisableBuildKernelOptionsAsModule/DisableBuildKernelOptionsAsModule.cr) · [Glossary](#glossary)
+
+### settings target enableautobuildkernel (-eabk)
+
+Enable automatic kernel rebuilds when software requirements change for the target.
+
+`ism settings target enableautobuildkernel`
+
+```sh
+ism settings target enableautobuildkernel
+```
+
+Pending target setting. Review pending kernel changes first.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/EnableAutoBuildKernel/EnableAutoBuildKernel.cr) · [Glossary](#glossary)
+
+### settings target disableautobuildkernel (-dabk)
+
+Disable automatic kernel rebuilds when software requirements change for the target.
+
+`ism settings target disableautobuildkernel`
+
+```sh
+ism settings target disableautobuildkernel
+```
+
+Pending target setting. Plan how to build future kernel changes manually.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/DisableAutoBuildKernel/DisableAutoBuildKernel.cr) · [Glossary](#glossary)
+
+### settings target enableautodeployservices (-eads)
+
+Enable automatic service deployment for the target.
+
+`ism settings target enableautodeployservices`
+
+```sh
+ism settings target enableautodeployservices
+```
+
+Pending target setting. Check which services the software provides.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/EnableAutoDeployServices/EnableAutoDeployServices.cr) · [Glossary](#glossary)
+
+### settings target disableautodeployservices (-dads)
+
+Disable automatic service deployment for the target.
+
+`ism settings target disableautodeployservices`
+
+```sh
+ism settings target disableautodeployservices
+```
+
+Pending target setting. Check whether services will need manual setup.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/DisableAutoDeployServices/DisableAutoDeployServices.cr) · [Glossary](#glossary)
+
+### settings target setbuildjobs (-sbj)
+
+Set parallel build jobs for the target. Use a positive integer.
+
+`ism settings target setbuildjobs N`
+
+```sh
+ism settings target setbuildjobs 8
+```
+
+Pending target setting. Lower this number if builds run out of memory.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetBuildJobs/SetBuildJobs.cr) · [Glossary](#glossary)
+
+### settings target setbuildoptions (-sbo)
+
+Set the compiler flags for the target.
+
+`ism settings target setbuildoptions [flags]`
+
+```sh
+ism settings target setbuildoptions "-O2 -march=native -pipe"
+```
+
+Pending target setting. Avoid -march=native if the destination CPU differs.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetBuildOptions/SetBuildOptions.cr) · [Glossary](#glossary)
+
+### settings target setarchitecture (-sar)
+
+Set the architecture for the target.
+
+`ism settings target setarchitecture [architecture]`
+
+```sh
+ism settings target setarchitecture x86_64
+```
+
+Pending target setting. Match the processor that will run the result.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetArchitecture/SetArchitecture.cr) · [Glossary](#glossary)
+
+### settings target setvendor (-sve)
+
+Set the vendor for the target.
+
+`ism settings target setvendor [vendor]`
+
+```sh
+ism settings target setvendor pc
+```
+
+Pending target setting. This identifies the vendor in the build triplet.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetVendor/SetVendor.cr) · [Glossary](#glossary)
+
+### settings target setoperatingsystem (-so)
+
+Set the operating system for the target.
+
+`ism settings target setoperatingsystem [operatingsystem]`
+
+```sh
+ism settings target setoperatingsystem linux
+```
+
+Pending target setting. Use the operating system name expected by the toolchain.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetOperatingSystem/SetOperatingSystem.cr) · [Glossary](#glossary)
+
+### settings target setabi (-sa)
+
+Set the ABI for the target.
+
+`ism settings target setabi [abi]`
+
+```sh
+ism settings target setabi gnu
+```
+
+Pending target setting. The ABI determines how compiled code works with system libraries.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetAbi/SetAbi.cr) · [Glossary](#glossary)
+
+### settings target setname (-sn)
+
+Set the name for the target.
+
+`ism settings target setname [name]`
+
+```sh
+ism settings target setname MyLinux
+```
+
+Pending target setting. Use a short distribution name.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetName/SetName.cr) · [Glossary](#glossary)
+
+### settings target setfullname (-sfn)
+
+Set the full name for the target.
+
+`ism settings target setfullname [fullname]`
+
+```sh
+ism settings target setfullname "My Linux Distribution"
+```
+
+Pending target setting. Quote a display name that includes spaces.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetFullName/SetFullName.cr) · [Glossary](#glossary)
+
+### settings target setid (-si)
+
+Set the ID for the target.
+
+`ism settings target setid [id]`
+
+```sh
+ism settings target setid mylinux
+```
+
+Pending target setting. Choose a stable identifier for scripts.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetId/SetId.cr) · [Glossary](#glossary)
+
+### settings target setrelease (-sr)
+
+Set the release for the target.
+
+`ism settings target setrelease [release]`
+
+```sh
+ism settings target setrelease 1
+```
+
+Pending target setting. Use the distribution release label.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetRelease/SetRelease.cr) · [Glossary](#glossary)
+
+### settings target setcodename (-scn)
+
+Set the code name for the target.
+
+`ism settings target setcodename [codename]`
+
+```sh
+ism settings target setcodename Aurora
+```
+
+Pending target setting. Give this release a memorable name.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetCodeName/SetCodeName.cr) · [Glossary](#glossary)
+
+### settings target setdescription (-sd)
+
+Set the description for the target.
+
+`ism settings target setdescription [description]`
+
+```sh
+ism settings target setdescription "My Linux Distribution"
+```
+
+Pending target setting. Quote a description containing spaces.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetDescription/SetDescription.cr) · [Glossary](#glossary)
+
+### settings target setversion (-sv)
+
+Set the version for the target.
+
+`ism settings target setversion [version]`
+
+```sh
+ism settings target setversion 1.0
+```
+
+Pending target setting. Use the version displayed to people.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetVersion/SetVersion.cr) · [Glossary](#glossary)
+
+### settings target setversionid (-svi)
+
+Set the version ID for the target.
+
+`ism settings target setversionid [versionid]`
+
+```sh
+ism settings target setversionid 1.0
+```
+
+Pending target setting. Keep this version identifier predictable for scripts.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetVersionId/SetVersionId.cr) · [Glossary](#glossary)
+
+### settings target setansicolor (-sac)
+
+Set the ANSI colour for the target.
+
+`ism settings target setansicolor [ansicolor]`
+
+```sh
+ism settings target setansicolor "1;32"
+```
+
+Pending target setting. Quote the terminal colour sequence as one value.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetAnsiColor/SetAnsiColor.cr) · [Glossary](#glossary)
+
+### settings target setcpename (-scpe)
+
+Set the CPE name for the target.
+
+`ism settings target setcpename [cpename]`
+
+```sh
+ism settings target setcpename cpe:/o:example:mylinux:1.0
+```
+
+Pending target setting. Use the platform identifier assigned to your distribution.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetCpeName/SetCpeName.cr) · [Glossary](#glossary)
+
+### settings target sethomeurl (-shu)
+
+Set the home URL for the target.
+
+`ism settings target sethomeurl [homeurl]`
+
+```sh
+ism settings target sethomeurl https://example.org
+```
+
+Pending target setting. Replace example.org with your project site.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetHomeUrl/SetHomeUrl.cr) · [Glossary](#glossary)
+
+### settings target setsupporturl (-ssu)
+
+Set the support URL for the target.
+
+`ism settings target setsupporturl [supporturl]`
+
+```sh
+ism settings target setsupporturl https://example.org/support
+```
+
+Pending target setting. Direct users to the support page.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetSupportUrl/SetSupportUrl.cr) · [Glossary](#glossary)
+
+### settings target setbugreporturl (-sbru)
+
+Set the bug report URL for the target.
+
+`ism settings target setbugreporturl [bugreporturl]`
+
+```sh
+ism settings target setbugreporturl https://example.org/issues
+```
+
+Pending target setting. Use a page where users can report problems.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetBugReportUrl/SetBugReportUrl.cr) · [Glossary](#glossary)
+
+### settings target setprivacypolicyurl (-sppu)
+
+Set the privacy policy URL for the target.
+
+`ism settings target setprivacypolicyurl [privacypolicyurl]`
+
+```sh
+ism settings target setprivacypolicyurl https://example.org/privacy
+```
+
+Pending target setting. Link the applicable privacy notice.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetPrivacyPolicyUrl/SetPrivacyPolicyUrl.cr) · [Glossary](#glossary)
+
+### settings target setbuildid (-sbi)
+
+Set the build ID for the target.
+
+`ism settings target setbuildid [buildid]`
+
+```sh
+ism settings target setbuildid 20261215
+```
+
+Pending target setting. Identify the particular build within a release.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetBuildId/SetBuildId.cr) · [Glossary](#glossary)
+
+### settings target setvariant (-sva)
+
+Set the variant for the target.
+
+`ism settings target setvariant [variant]`
+
+```sh
+ism settings target setvariant Desktop
+```
+
+Pending target setting. Use the edition name readers will see.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetVariant/SetVariant.cr) · [Glossary](#glossary)
+
+### settings target setvariantid (-svai)
+
+Set the variant ID for the target.
+
+`ism settings target setvariantid [variantid]`
+
+```sh
+ism settings target setvariantid desktop
+```
+
+Pending target setting. Keep the edition identifier stable for tools.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetVariantId/SetVariantId.cr) · [Glossary](#glossary)
+
+## Developer tools
+
+### tools (-t)
+
+Development tools for ISM.
+
+`ism tools`
+
+```sh
+ism tools compiledependencies Gcc
+```
+
+Use this when maintaining a port. Check the generated graph after changing requirements.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/Tools.cr) · [Glossary](#glossary)
+
+### tools compiledependencies (-cd)
+
+Generate an optional dependency graph for a software version or local recipe directory. The optional output is an existing directory or a file path. By default, use the current directory for a name or the recipe directory for a local path.
+
+`ism tools compiledependencies [software or directory] [optional output]`
+
+```sh
+ism tools compiledependencies Gcc
+```
+
+Use this when maintaining a port. Check the generated graph after changing requirements.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/CompileDependencies/CompileDependencies.cr) · [Glossary](#glossary)
+
+## Glossary
+
+**Host** — The machine running ISM.
+
+**Port** — A repository containing software recipes and metadata.
+
+**Target** — The system receiving the changes.
+
+**Component** — A configurable system feature with one or more choices.
+
+**Plan** — The changes ISM proposes to apply together.
+
+**Mount point** — The directory where a filesystem becomes accessible.
+
+**Catalogue** — A signed index describing available source files.
+
+**Dependency** — Another package needed to build or run software.
+
+**Bootstrap** — The sequence that builds the first working system.
+
+**Task** — A generated program coordinating installation steps.
+
+**Worker** — A process that runs an installer phase.
+
+**Image** — A filesystem stored as a file for controlled access.
+
+**Profile** — A saved set of security choices.
+
+**Policy** — Rules limiting which operations a process may request.
+
+**Staged path** — The temporary destination for files before publication.
+
+**Configuration** — Settings managed by a package, component or administrator.
+
+**Integrity** — Agreement between actual files and trusted records.
+
+**Log** — A record of actions and failures from one run.

@@ -1,8 +1,10 @@
 # Command reference
 
-Start with ism version show, ism settings show and ism plan show. Examples are independent. Replace example names and paths with your own. Never run the whole guide as a script.
+Explore 183 commands and menus. Choose a section to see examples and shortcuts.
 
 [Glossary](#glossary)
+
+Grey text shows the syntax. Replace bracketed fields with your own values. Green shows one example. The shortcut replaces the final action. Run examples individually and check the disk before resolving a storage plan.
 
 ## Versions
 
@@ -1042,7 +1044,7 @@ Manage system security.
 ism security show
 ```
 
-Inspect the protection first. A host change can take effect immediately.
+Use host for the running machine and target for the system you are preparing.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Security.cr) · [Glossary](#glossary)
 
@@ -1050,43 +1052,15 @@ Inspect the protection first. A host change can take effect immediately.
 
 Display policy values or explain one protection.
 
-`ism security show [host|target|protection]`
+`ism security show [protection]`
 
 ```sh
-ism security show sourceauthentication
+ism security show dependencyintegrity
 ```
 
-Inspect the protection first. A host change can take effect immediately.
+Omit the name to list protections. This view leaves settings unchanged.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Show/Show.cr) · [Glossary](#glossary)
-
-### security set (-se)
-
-Set Required, Automatic or Disabled.
-
-`ism security set <host|target> <protection> <state>`
-
-```sh
-ism security set host vulnerabilitychecks automatic
-```
-
-Inspect the protection first. A host change can take effect immediately.
-
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Set/Set.cr) · [Glossary](#glossary)
-
-### security reset (-r)
-
-Restore minimal defaults.
-
-`ism security reset <host|target> [protection]`
-
-```sh
-ism security reset target
-```
-
-Inspect the protection first. A host change can take effect immediately.
-
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Reset/Reset.cr) · [Glossary](#glossary)
 
 ### security history (-h)
 
@@ -1098,9 +1072,237 @@ Show protections recorded at installation.
 ism security history Bash
 ```
 
-Inspect the protection first. A host change can take effect immediately.
+Read the recorded build conditions. Current preferences may have changed since installation.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/History/History.cr) · [Glossary](#glossary)
+
+## Host protections
+
+### security host (-ho)
+
+Inspect and configure host protections.
+
+`ism security host [protection] [action]`
+
+```sh
+ism security host dependencyintegrity
+```
+
+Confirmed changes affect the running machine immediately.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/Host.cr) · [Glossary](#glossary)
+
+### security host setstate (-s)
+
+Set Required, Automatic or Disabled.
+
+`ism security host <protection> setState <value>`
+
+```sh
+ism security host compilationmeasurement setState required
+```
+
+Required stops if unavailable. Automatic follows fallback rules. Disabled skips an optional protection.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/SetState/SetState.cr) · [Glossary](#glossary)
+
+### security host setfallback (-sf)
+
+Set the default or an individual fallback. Use Inherit to clear an exception.
+
+`ism security host [protection] setFallback <value>`
+
+```sh
+ism security host compilationmeasurement setFallback equivalent
+```
+
+Omit the protection to set the scope default. Choose equivalent, reduced or disabled. Inherit clears one exception.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/SetFallback/SetFallback.cr) · [Glossary](#glossary)
+
+### security host resetfallback (-rf)
+
+Reset the default and clear all fallback exceptions.
+
+`ism security host resetFallback`
+
+```sh
+ism security host resetFallback
+```
+
+Restores Equivalent and clears all fallback exceptions in this scope, including an incompatible VerifiedCopy preference.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/ResetFallback/ResetFallback.cr) · [Glossary](#glossary)
+
+### security host setimplementation (-si)
+
+Select an implementation or restore Automatic.
+
+`ism security host <protection> setImplementation <value>`
+
+```sh
+ism security host compilationmeasurement setImplementation ebpf
+```
+
+Choose ebpf or strace for measurement. Automatic restores the default order.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/SetImplementation/SetImplementation.cr) · [Glossary](#glossary)
+
+### security host addalternative (-a)
+
+Prepare an additional implementation.
+
+`ism security host <protection> addAlternative <value>`
+
+```sh
+ism security host compilationmeasurement addAlternative strace
+```
+
+Prepare a standby without changing the preferred method. The fallback rule still applies.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/AddAlternative/AddAlternative.cr) · [Glossary](#glossary)
+
+### security host removealternative (-r)
+
+Remove a standby implementation.
+
+`ism security host <protection> removeAlternative <value>`
+
+```sh
+ism security host compilationmeasurement removeAlternative strace
+```
+
+Removes the standby request. It neither uninstalls the tool nor prohibits an equivalent fallback.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/RemoveAlternative/RemoveAlternative.cr) · [Glossary](#glossary)
+
+### security host reset (-re)
+
+Restore minimal settings for this scope or protection.
+
+`ism security host [protection] reset`
+
+```sh
+ism security host compilationmeasurement reset
+```
+
+Omit the protection to restore all minimal security settings for this scope. Use resetFallback for fallback rules alone.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/Reset/Reset.cr) · [Glossary](#glossary)
+
+## Target protections
+
+### security target (-t)
+
+Inspect and configure target protections.
+
+`ism security target [protection] [action]`
+
+```sh
+ism security target dependencyintegrity
+```
+
+Review requested values with ism plan show. Support is checked on the target.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/Target.cr) · [Glossary](#glossary)
+
+### security target setstate (-s)
+
+Set Required, Automatic or Disabled.
+
+`ism security target <protection> setState <value>`
+
+```sh
+ism security target compilationmeasurement setState required
+```
+
+Required stops if unavailable. Automatic follows fallback rules. Disabled skips an optional protection.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/SetState/SetState.cr) · [Glossary](#glossary)
+
+### security target setfallback (-sf)
+
+Set the default or an individual fallback. Use Inherit to clear an exception.
+
+`ism security target [protection] setFallback <value>`
+
+```sh
+ism security target compilationmeasurement setFallback inherit
+```
+
+Omit the protection to set the scope default. Choose equivalent, reduced or disabled. Inherit clears one exception.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/SetFallback/SetFallback.cr) · [Glossary](#glossary)
+
+### security target resetfallback (-rf)
+
+Reset the default and clear all fallback exceptions.
+
+`ism security target resetFallback`
+
+```sh
+ism security target resetFallback
+```
+
+Restores Equivalent and clears all fallback exceptions in this scope, including an incompatible VerifiedCopy preference.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/ResetFallback/ResetFallback.cr) · [Glossary](#glossary)
+
+### security target setimplementation (-si)
+
+Select an implementation or restore Automatic.
+
+`ism security target <protection> setImplementation <value>`
+
+```sh
+ism security target dependencyintegrity setImplementation dmverity
+```
+
+Dependency integrity supports dmverity and verifiedcopy. A copy needs Automatic, isolation and Reduced permission.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/SetImplementation/SetImplementation.cr) · [Glossary](#glossary)
+
+### security target addalternative (-a)
+
+Prepare an additional implementation.
+
+`ism security target <protection> addAlternative <value>`
+
+```sh
+ism security target compilationmeasurement addAlternative strace
+```
+
+Enable measurement first. Check the target plan for the extra tool before resolving.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/AddAlternative/AddAlternative.cr) · [Glossary](#glossary)
+
+### security target removealternative (-r)
+
+Remove a standby implementation.
+
+`ism security target <protection> removeAlternative <value>`
+
+```sh
+ism security target compilationmeasurement removeAlternative strace
+```
+
+Removes the standby request. It neither uninstalls the tool nor prohibits an equivalent fallback.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/RemoveAlternative/RemoveAlternative.cr) · [Glossary](#glossary)
+
+### security target reset (-re)
+
+Restore minimal settings for this scope or protection.
+
+`ism security target [protection] reset`
+
+```sh
+ism security target compilationmeasurement reset
+```
+
+Omit the protection to restore all minimal security settings for this scope. Use resetFallback for fallback rules alone.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/Reset/Reset.cr) · [Glossary](#glossary)
 
 ## Profiles
 
@@ -2422,6 +2624,28 @@ Choose a completed detection by ID or confirm the latest match. Review the file 
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/GenerateCompilationPolicy/GenerateCompilationPolicy.cr) · [Glossary](#glossary)
 
+## Security defaults
+
+Use `ism security show` with a protection name to read its description. The first three protections are mandatory. The fallback default is Equivalent.
+
+| Protection | Default | Purpose |
+| --- | --- | --- |
+| SourceAuthentication | Required | Authenticate the catalogue and verify SHA-512 before extraction. |
+| InstallationSigning | Required | Sign installation evidence, including the recorded protections. |
+| IntegrityChecks | Required | Authenticate installed records and verify selected resources. Use ism security verify for a full live check. |
+| DependencyIntegrity | Disabled | Use dm-verity for verified images. A private verified copy provides reduced protection. |
+| VulnerabilityChecks | Automatic | Use available advisories for dependency choices and patch review. Report missing coverage. |
+| CatalogueFreshness | Required | Require unexpired metadata. Automatic also refreshes and rejects expired metadata. Disabled permits expired signed catalogues with a warning. |
+| FilesystemIsolation | Disabled | Use the verified dependency view for build commands. Without images ISM prepares private verified copies. |
+| ProcessIsolation | Disabled | Use private PID, IPC and hostname namespaces for build commands and separate subordinate IDs for recipe phases. |
+| NetworkIsolation | Required | Keep build commands off the external network. |
+| ResourceRestrictions | Disabled | Use prlimit to cap processes per build UID at 4,096 and prevent core dumps. |
+| SystemCallFiltering | Automatic | Probe Linux seccomp support before building. Restrict recipe workers and build commands. |
+| IndividualCompilationPolicies | Disabled | Narrow the permitted calls for each external command with a reviewed CompilationPolicy.inf. |
+| IndividualArgumentRestrictions | Disabled | Apply a command's narrower socket and memory limits. Requires individual compilation policies. |
+| CompilationAnalysis | Disabled | Allow dedicated temporary policy builds with mandatory isolation and measurement. |
+| CompilationMeasurement | Disabled | Count calls during external build commands. When enabled, measurement needs a working collector. |
+
 ## Glossary
 
 **Host** — The machine running ISM.
@@ -2463,3 +2687,11 @@ Choose a completed detection by ID or confirm the latest match. Review the file 
 **Measurement** — Counts of calls observed while a command ran.
 
 **Analysis** — A temporary build that never publishes its output.
+
+**Fallback** — A permitted alternative when the first method cannot run.
+
+**Verified copy** — A private set of inputs checked during preparation.
+
+**Implementation** — The method ISM uses to provide a protection.
+
+**Inheritance** — Following the scope default until you set an exception.

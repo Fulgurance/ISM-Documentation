@@ -4,7 +4,7 @@ Begin with `ism version show`, `ism settings show` and `ism plan show`. These co
 
 | Guide | Read online | Download |
 | --- | --- | --- |
-| Browse all 169 commands and menus with examples | [Command reference](Commands.md) | [PDF](ISM-Commands.pdf) |
+| Browse all 183 commands and menus with examples | [Command reference](Commands.md) | [PDF](ISM-Commands.pdf) |
 | Follow the installation process and explore design decisions | [How ISM works](Architecture.md) | [PDF](ISM-Architecture.pdf) |
 
 The examples are independent. Some require particular ports, an installed release or a configured target. Check the selected disk before resolving any storage changes.
@@ -13,4 +13,4 @@ The examples are independent. Some require particular ports, an installed releas
 
 [Commit reports](Commits/) record changes to [ISM](https://github.com/Fulgurance/ISM). Reports use `Commits/YYYY-MM-DD_HH-MM-SS_UTC/<full-commit-hash>.pdf`. The folder uses the Git committer time in UTC. Reports created in the same second share a directory. Nine historical reports from 4–5 June 2024 retain their recorded timestamps because their commits were absent from local history. The manuals link to the master branch, which can change after publication.
 
-See [live compilation measurement](Architecture.md#live-compilation-measurement) for host setup, fallback behaviour and signed evidence. Follow [the monitor installation steps](https://github.com/Fulgurance/ISM#measure-a-build) before enabling it. The policy generator prints a candidate for manual review.
+See [live compilation measurement](Architecture.md#live-compilation-measurement) for host setup, fallback behaviour and signed evidence. Follow [the monitor installation steps](https://github.com/Fulgurance/ISM#measure-a-build) before enabling it. The policy generator writes a candidate for manual review. See [fallback selection](Architecture.md#choosing-a-fallback) and [target protections](Commands.md#target-protections) before changing defaults.

@@ -1,8 +1,10 @@
 # How ISM works
 
-Follow a request from the host to the installed files. Each chapter links to the implementation. Select a term in the glossary to revisit its chapter.
+Follow a request from the host to the installed files. Select a chapter to begin.
 
 [Glossary](#glossary)
+
+The first frame shows a command and its purpose. The second explains the design. The last highlights checks and limitations. Blue links open definitions, related chapters or the implementation.
 
 ## Getting started
 
@@ -227,7 +229,7 @@ Build Runtime.cr with --prelude=empty. Install the executable as /usr/lib/ism/is
 ## Verified build inputs
 
 ```sh
-ism security show dependencyimages
+ism security host dependencyintegrity
 ```
 
 **How to use it**
@@ -240,27 +242,27 @@ Grouping large selections keeps the layer count manageable. Reusing mappings sav
 
 **What to check**
 
-With filesystem isolation enabled and images disabled, ISM uses a private verified copy. Allow extra space. With filesystem isolation off, the normal host or target tree remains visible.
+If the cache is too small, free space on the reported filesystem and retry. ISM does not move the cache to another disk. Without filesystem isolation, builds can still see the normal host or target tree.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/ImageMounts.cr) · [Glossary](#glossary)
 
 ## Security settings
 
 ```sh
-ism security show host
+ism security host
 ```
 
 **How to use it**
 
-Required stops an operation if a protection cannot be supplied. Automatic uses supported protection and reports limitations. Disabled deliberately omits an optional measure.
+Required stops the operation if ISM cannot provide the protection. Automatic follows the permitted fallback rules. Disabled skips an optional protection. Source authentication, installation signing and integrity checks stay mandatory.
 
 **Why ISM does this**
 
-A saved profile captures choices. Applying it copies the settings. Editing a saved profile later leaves previously applied choices intact. The host and target can use different settings.
+Applying a profile copies its settings, including fallback rules. Later edits to the profile leave those copies intact. Use ism security show with a protection name for a description.
 
 **What to check**
 
-Review the effective settings and dependencies of protections before lowering them. Host changes apply immediately. Target changes appear in the pending plan. Check build history for past conditions.
+Host changes take effect after confirmation. Target changes wait for plan resolution. Use ism plan show to review them and ism security history Bash to inspect an earlier installation.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/SecurityControls.cr) · [Glossary](#glossary)
 
@@ -367,12 +369,12 @@ Check the command identifier and the active policy. Collect an authorised summar
 ## Live compilation measurement
 
 ```sh
-ism security set host compilationmeasurement required
+ism security host compilationmeasurement setState required
 ```
 
 **How to use it**
 
-Install the monitor on the host before enabling this setting. Minimal leaves it disabled. Required tests eBPF first and then strace. Automatic reports when both are unavailable. A failed collector stops a running command.
+Install the matching monitor on the host. Measurement starts disabled. Once enabled, ISM needs a working collector. By default it tries eBPF first and can try strace when a recognised feature is missing. A failed collector stops a running command.
 
 **Why ISM does this**
 
@@ -381,8 +383,6 @@ Bubblewrap holds the command while the host assigns its private cgroup. The kern
 **What to check**
 
 Keep the host key private. The generator checks signatures, installer identity and context before combining records. Review the candidate by hand. Failed calls can be legitimate probes. The trace covers only paths exercised during the build.
-
-[Host setup](https://github.com/Fulgurance/ISM#measure-a-build) · [Linux cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html) · [strace](https://man7.org/linux/man-pages/man1/strace.1.html)
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/Measurement/Measurement.cr) · [Glossary](#glossary)
 
@@ -394,7 +394,7 @@ ism tools detectCompilationPolicy Yajl
 
 **How to use it**
 
-Run ism security set host compilationanalysis required first. Install and verify dependencies in advance. Detection measures a temporary build. Test enforces the proposed policy. Both inspect staged files and discard them.
+Run ism security host compilationanalysis setState required first. Install and verify dependencies in advance. Detection measures a temporary build. Test enforces the proposed policy. Both inspect staged files and discard them.
 
 **Why ISM does this**
 
@@ -405,6 +405,108 @@ Use withOption=Pass1 for a declared pass. Use withEachOption to vary one option 
 Find the signed session with showCompilationPolicyHistory. Run ism tools generateCompilationPolicy Yajl in an empty directory. Review CompilationPolicy.inf and test it explicitly. A successful run covers only the paths exercised.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/CompilationAnalysis.cr) · [Glossary](#glossary)
+
+## Choosing a fallback
+
+```sh
+ism security host compilationmeasurement setFallback equivalent
+```
+
+**How to use it**
+
+Equivalent is the default. If eBPF lacks a required kernel feature, ISM can try strace for the same call and argument counts. Disabled prevents a switch. Neither setting turns measurement on.
+
+**Why ISM does this**
+
+ISM compares the guarantees each method can provide. Required preserves every guarantee. For an Automatic protection, Reduced lets ISM consider a weaker method where one exists.
+
+**What to check**
+
+Only a recognised capability gap permits another method. Invalid signatures, changed files and unexpected errors stop preparation. If no permitted method works, check the reported prerequisite before retrying.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/Security/Resolution/Resolution.cr) · [Glossary](#glossary)
+
+## Private verified copies
+
+```sh
+ism security host dependencyintegrity setFallback reduced
+```
+
+**How to use it**
+
+To allow this fallback, enable filesystem isolation and set dependency integrity to Automatic. The example grants permission to use a private copy if dm-verity is unavailable. It does not force a switch.
+
+**Why ISM does this**
+
+Dm-verity checks blocks as the build reads them. ISM checks the private copy during preparation. The copy keeps the build view separate but lacks continuous verification. Required dependency integrity excludes this option.
+
+**What to check**
+
+Allow extra disk space. If dependency integrity is disabled, filesystem isolation can still prepare private copies. Check the selected method and any missing guarantee before confirming the build.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/ImageMounts.cr) · [Glossary](#glossary)
+
+## Security tools in the plan
+
+```sh
+ism security target compilationmeasurement addAlternative strace
+```
+
+**How to use it**
+
+Suppose target measurement is Required and eBPF is preferred. Add strace as a standby, then run ism plan show. Look for providers of BpfMeasurement and SystemCallTracing in the target requirements.
+
+**Why ISM does this**
+
+ISM resolves the tools for an enabled protection through port declarations. Adding a standby prepares its tools. The fallback rule separately controls whether ISM may switch methods.
+
+**What to check**
+
+The running host needs its own tools. Installing strace on the target cannot supply the host build. Target support stays unverified until ISM can check it there. Removing a standby request does not uninstall a package.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/Plan.cr) · [Glossary](#glossary)
+
+## Defaults and exceptions
+
+```sh
+ism security target dependencyintegrity setFallback inherit
+```
+
+**How to use it**
+
+Suppose the target default is Equivalent. An explicit Equivalent rule stays fixed even after the default changes. Inherit removes that exception so future changes to the target default apply here too.
+
+**Why ISM does this**
+
+Use ism security target setFallback disabled to prevent switching for protections following that default. A protection with its own fallback keeps its exception. Host preferences stay separate.
+
+**What to check**
+
+To clear all target fallback exceptions, run ism security target resetFallback. This restores Equivalent and clears an incompatible VerifiedCopy preference. Review the pending changes before resolving the plan.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/ProtectionSettings.cr) · [Glossary](#glossary)
+
+## Security defaults
+
+Use `ism security show` with a protection name to read its description. The first three protections are mandatory. The fallback default is Equivalent.
+
+| Protection | Default | Purpose |
+| --- | --- | --- |
+| SourceAuthentication | Required | Authenticate the catalogue and verify SHA-512 before extraction. |
+| InstallationSigning | Required | Sign installation evidence, including the recorded protections. |
+| IntegrityChecks | Required | Authenticate installed records and verify selected resources. Use ism security verify for a full live check. |
+| DependencyIntegrity | Disabled | Use dm-verity for verified images. A private verified copy provides reduced protection. |
+| VulnerabilityChecks | Automatic | Use available advisories for dependency choices and patch review. Report missing coverage. |
+| CatalogueFreshness | Required | Require unexpired metadata. Automatic also refreshes and rejects expired metadata. Disabled permits expired signed catalogues with a warning. |
+| FilesystemIsolation | Disabled | Use the verified dependency view for build commands. Without images ISM prepares private verified copies. |
+| ProcessIsolation | Disabled | Use private PID, IPC and hostname namespaces for build commands and separate subordinate IDs for recipe phases. |
+| NetworkIsolation | Required | Keep build commands off the external network. |
+| ResourceRestrictions | Disabled | Use prlimit to cap processes per build UID at 4,096 and prevent core dumps. |
+| SystemCallFiltering | Automatic | Probe Linux seccomp support before building. Restrict recipe workers and build commands. |
+| IndividualCompilationPolicies | Disabled | Narrow the permitted calls for each external command with a reviewed CompilationPolicy.inf. |
+| IndividualArgumentRestrictions | Disabled | Apply a command's narrower socket and memory limits. Requires individual compilation policies. |
+| CompilationAnalysis | Disabled | Allow dedicated temporary policy builds with mandatory isolation and measurement. |
+| CompilationMeasurement | Disabled | Count calls during external build commands. When enabled, measurement needs a working collector. |
 
 ## Glossary
 
@@ -447,3 +549,11 @@ Find the signed session with showCompilationPolicyHistory. Run ism tools generat
 **Measurement** — Counts of calls observed while a command ran.
 
 **Analysis** — A temporary build that never publishes its output.
+
+**Fallback** — A permitted alternative when the first method cannot run.
+
+**Verified copy** — A private set of inputs checked during preparation.
+
+**Implementation** — The method ISM uses to provide a protection.
+
+**Inheritance** — Following the scope default until you set an exception.

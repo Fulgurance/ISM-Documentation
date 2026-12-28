@@ -2373,10 +2373,10 @@ Print a candidate from measured system calls.
 `ism tools generatecompilationpolicy [software or directory] [measurements?]`
 
 ```sh
-ism tools generatecompilationpolicy ./Zlib/1.3.1 ./measurements
+ism tools generatecompilationpolicy Zlib
 ```
 
-Use BUILD.Make.bpf with @calls[0]: 12 or BUILD.Make.strace from strace -f -c. Review the output manually.
+Measure the build first. If several signed sets match, supply one listed directory. Review the output before changing a policy.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/GenerateCompilationPolicy/GenerateCompilationPolicy.cr) · [Glossary](#glossary)
 
@@ -2417,3 +2417,5 @@ Use BUILD.Make.bpf with @calls[0]: 12 or BUILD.Make.strace from strace -f -c. Re
 **Integrity** — Agreement between actual files and trusted records.
 
 **Log** — A record of actions and failures from one run.
+
+**Measurement** — Counts of calls observed while a command ran.

@@ -13,4 +13,4 @@ The examples are independent. Some require particular ports, an installed releas
 
 [Commit reports](Commits/) record changes to [ISM](https://github.com/Fulgurance/ISM). Reports use `Commits/YYYY-MM-DD_HH-MM-SS_UTC/<full-commit-hash>.pdf`. The folder uses the Git committer time in UTC. Reports created in the same second share a directory. Nine historical reports from 4–5 June 2024 retain their recorded timestamps because their commits were absent from local history. The manuals link to the master branch, which can change after publication.
 
-This edition covers command supervision, syscall catalogues and per-command argument restrictions. The measurement utility imports summaries from separately authorised tests. See [the worker installation steps](https://github.com/Fulgurance/ISM#install-the-file-worker) before testing a build.
+See [live compilation measurement](Architecture.md#live-compilation-measurement) for host setup, fallback behaviour and signed evidence. Follow [the monitor installation steps](https://github.com/Fulgurance/ISM#measure-a-build) before enabling it. The policy generator prints a candidate for manual review.

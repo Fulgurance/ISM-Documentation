@@ -364,6 +364,28 @@ Check the command identifier and the active policy. Collect an authorised summar
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/Worker/Supervision.cr) · [Glossary](#glossary)
 
+## Live compilation measurement
+
+```sh
+ism security set host compilationmeasurement required
+```
+
+**How to use it**
+
+Install the monitor on the host before enabling this setting. Minimal leaves it disabled. Required tests eBPF first and then strace. Automatic reports when both are unavailable. A failed collector stops a running command.
+
+**Why ISM does this**
+
+Bubblewrap holds the command while the host assigns its private cgroup. The kernel counts calls with libbpf. The alternative reads numerical strace output in memory. Both track child processes. Neither changes active permissions.
+
+**What to check**
+
+Keep the host key private. The generator checks signatures, installer identity and context before combining records. Review the candidate by hand. Failed calls can be legitimate probes. The trace covers only paths exercised during the build.
+
+[Host setup](https://github.com/Fulgurance/ISM#measure-a-build) · [Linux cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html) · [strace](https://man7.org/linux/man-pages/man1/strace.1.html)
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/Measurement/Measurement.cr) · [Glossary](#glossary)
+
 ## Glossary
 
 **Host** — The machine running ISM.
@@ -401,3 +423,5 @@ Check the command identifier and the active policy. Collect an authorised summar
 **Integrity** — Agreement between actual files and trusted records.
 
 **Log** — A record of actions and failures from one run.
+
+**Measurement** — Counts of calls observed while a command ran.

@@ -1088,7 +1088,7 @@ Inspect and configure host protections.
 ism security host dependencyintegrity
 ```
 
-Host changes apply immediately. Verified images need native loop devices. ISM probes support before use.
+Host changes apply immediately. Verified images need native loop support. ISM rebuilds older images on demand.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/Host.cr) · [Glossary](#glossary)
 
@@ -2633,7 +2633,7 @@ Use `ism security show` with a protection name to read its description. The firs
 | SourceAuthentication | Required | Authenticate the catalogue and verify SHA-512 before extraction. |
 | InstallationSigning | Required | Sign installation evidence, including the recorded protections. |
 | IntegrityChecks | Required | Authenticate installed records and verify selected resources. Use ism security verify for a full live check. |
-| DependencyIntegrity | Disabled | Verified images need dm-verity and native Linux loop support. Private verified copies provide reduced protection. |
+| DependencyIntegrity | Disabled | Verified images use dm-verity with SHA-512 and native Linux loop devices. Private verified copies provide reduced protection. |
 | VulnerabilityChecks | Automatic | Use available advisories for dependency choices and patch review. Report missing coverage. |
 | CatalogueFreshness | Required | Require unexpired metadata. Automatic also refreshes and rejects expired metadata. Disabled permits expired signed catalogues with a warning. |
 | FilesystemIsolation | Disabled | Use the verified dependency view for build commands. Without images ISM prepares private verified copies. |

@@ -234,17 +234,17 @@ ism security host dependencyintegrity
 
 **How to use it**
 
-ISM checks live files against signed records and packages them in EROFS. Linux attaches the open image read-only. ISM checks its identity and size, then verifies the image against the signed root hash. dm-verity checks each block as the build reads it.
+ISM checks live files against signed records and packs them into EROFS. It attaches the same open file read-only, checks its identity and size, then verifies it before each use. New images use SHA-512, a random 32-byte salt and 4096-byte blocks.
 
 **Why ISM does this**
 
-An open file keeps a rename from redirecting attachment. OverlayFS combines layers and ISM groups large selections. ISM verifies reused images again. A mismatch stops the build. Linux releases the device after the last reference closes.
+Keeping the file open prevents a rename from redirecting attachment. ISM signs the root hash and verification parameters together. dm-verity checks blocks as the build reads them. A mismatch stops the build. ISM rebuilds older SHA-256 cache entries on demand.
 
 **What to check**
 
-The host needs /dev/loop-control and LOOP_CONFIGURE (Linux 5.8 or a backport). A private copy needs Automatic, filesystem isolation and Reduced fallback permission. If the cache is full, free space there. ISM never switches disks automatically.
+The host needs /dev/loop-control and LOOP_CONFIGURE. ISM can probe fs-verity with a temporary file and check a protected file against an expected digest. Missing protection fails verification. This helper is internal. Dependency images still use dm-verity. Private copies require Automatic, filesystem isolation and Reduced fallback permission.
 
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/ImageMounts.cr) · [Glossary](#glossary) · [Linux loop devices](https://man7.org/linux/man-pages/man4/loop.4.html)
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/ImageMounts.cr) · [Glossary](#glossary) · [Linux loop devices](https://man7.org/linux/man-pages/man4/loop.4.html) · [Linux fs-verity](https://docs.kernel.org/filesystems/fsverity.html)
 
 ## Security settings
 
@@ -495,7 +495,7 @@ Use `ism security show` with a protection name to read its description. The firs
 | SourceAuthentication | Required | Authenticate the catalogue and verify SHA-512 before extraction. |
 | InstallationSigning | Required | Sign installation evidence, including the recorded protections. |
 | IntegrityChecks | Required | Authenticate installed records and verify selected resources. Use ism security verify for a full live check. |
-| DependencyIntegrity | Disabled | Verified images need dm-verity and native Linux loop support. Private verified copies provide reduced protection. |
+| DependencyIntegrity | Disabled | Verified images use dm-verity with SHA-512 and native Linux loop devices. Private verified copies provide reduced protection. |
 | VulnerabilityChecks | Automatic | Use available advisories for dependency choices and patch review. Report missing coverage. |
 | CatalogueFreshness | Required | Require unexpired metadata. Automatic also refreshes and rejects expired metadata. Disabled permits expired signed catalogues with a warning. |
 | FilesystemIsolation | Disabled | Use the verified dependency view for build commands. Without images ISM prepares private verified copies. |

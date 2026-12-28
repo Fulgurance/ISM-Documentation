@@ -1053,7 +1053,7 @@ Display policy values or explain one protection.
 `ism security show [host|target|protection]`
 
 ```sh
-ism security show dependencyimages
+ism security show sourceauthentication
 ```
 
 Inspect the protection first. A host change can take effect immediately.
@@ -2285,26 +2285,26 @@ Development tools for ISM.
 `ism tools`
 
 ```sh
-ism tools compiledependencies Gcc
+ism tools compiledependencygraphs Gcc
 ```
 
 Use this when maintaining a port. Check the generated graph after changing requirements.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/Tools.cr) · [Glossary](#glossary)
 
-### tools compiledependencies (-cd)
+### tools compiledependencygraphs (-cd)
 
 Generate an optional dependency graph for a software version or local recipe directory. The optional output is an existing directory or a file path. By default, use the current directory for a name or the recipe directory for a local path.
 
-`ism tools compiledependencies [software or directory] [optional output]`
+`ism tools compiledependencygraphs [software or directory] [optional output]`
 
 ```sh
-ism tools compiledependencies Gcc
+ism tools compiledependencygraphs Gcc
 ```
 
 Use this when maintaining a port. Check the generated graph after changing requirements.
 
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/CompileDependencies/CompileDependencies.cr) · [Glossary](#glossary)
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/CompileDependencyGraphs/CompileDependencyGraphs.cr) · [Glossary](#glossary)
 
 ## System calls
 
@@ -2364,19 +2364,61 @@ Open SystemCalls-Main for descriptions. A permission in a signed record does not
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Syscall/Usage/Usage.cr) · [Glossary](#glossary)
 
-## Policy generation
+## Compilation policies
+
+### tools detectcompilationpolicy (-d)
+
+Measure a temporary build without installing it. Use withOption=Pass1 to select a pass. withEachOption varies one option at a time. withAllCombinations tests every valid selection.
+
+`ism tools detectcompilationpolicy [software] [withOption=NAME] [withoutOption=NAME] [withEachOption | withAllCombinations]`
+
+```sh
+ism tools detectcompilationpolicy Yajl
+```
+
+Enable host CompilationAnalysis first. Check the build count before confirming a series.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/DetectCompilationPolicy/DetectCompilationPolicy.cr) · [Glossary](#glossary)
+
+### tools testcompilationpolicy (-t)
+
+Test a supplied policy or the port policy without installing software. Use withOption=Pass1 to select a pass. withEachOption varies one option at a time. withAllCombinations tests every valid selection.
+
+`ism tools testcompilationpolicy [software] [policy?] [withOption=NAME] [withoutOption=NAME] [withEachOption | withAllCombinations]`
+
+```sh
+ism tools testcompilationpolicy Yajl ./CompilationPolicy.inf
+```
+
+Use a candidate file or omit it to test the port policy. A refusal ends the test.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/TestCompilationPolicy/TestCompilationPolicy.cr) · [Glossary](#glossary)
+
+### tools showcompilationpolicyhistory (-s)
+
+List authenticated analysis sessions and their outcomes.
+
+`ism tools showcompilationpolicyhistory [software?]`
+
+```sh
+ism tools showcompilationpolicyhistory Yajl
+```
+
+Find the session ID, options, pass and result. Omit the name to see all sessions.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/ShowCompilationPolicyHistory/ShowCompilationPolicyHistory.cr) · [Glossary](#glossary)
 
 ### tools generatecompilationpolicy (-g)
 
-Print a candidate from measured system calls.
+Create CompilationPolicy.inf here from a completed signed session.
 
-`ism tools generatecompilationpolicy [software or directory] [measurements?]`
+`ism tools generatecompilationpolicy [software or directory] [session?]`
 
 ```sh
-ism tools generatecompilationpolicy Zlib
+ism tools generatecompilationpolicy Yajl
 ```
 
-Measure the build first. If several signed sets match, supply one listed directory. Review the output before changing a policy.
+Choose a completed detection by ID or confirm the latest match. Review the file in the current directory.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/GenerateCompilationPolicy/GenerateCompilationPolicy.cr) · [Glossary](#glossary)
 
@@ -2419,3 +2461,5 @@ Measure the build first. If several signed sets match, supply one listed directo
 **Log** — A record of actions and failures from one run.
 
 **Measurement** — Counts of calls observed while a command ran.
+
+**Analysis** — A temporary build that never publishes its output.

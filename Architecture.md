@@ -127,20 +127,20 @@ An interrupted operation can leave a partially changed disk. Follow the recovery
 ## Trusted downloads
 
 ```sh
-ism settings show
+ism security show sourceauthentication
 ```
 
 **How to use it**
 
-Check the mirror before a large installation. The manager fetches sources and selected additions over HTTPS. A port declares exact extra filenames in ADDITIONALSOURCES.
+ISM downloads Sources.inf and Additions.inf over HTTPS and verifies Sources.sig and Additions.sig with the accepted Ed25519 key. Only the two catalogues need signatures.
 
 **Why ISM does this**
 
-Signed catalogues associate files with digests and generations. ISM checks cache space and can fetch four files concurrently before destructive work. Reusing verified downloads saves bandwidth.
+Each signed entry identifies the file, its owner, size and SHA-512 digest. ISM checks cached and downloaded bytes before use. This removes two extra requests per file when individual checks were required.
 
 **What to check**
 
-Review the authority in PublicKey.inf on first use. An independently provisioned key avoids relying on the first network retrieval. A fresh host has no earlier generation to compare.
+Publish both catalogues together. Sources.inf records the digest of Additions.inf. Increase the generation at renewal and sign again before 90 days. Verify the public key independently on first use.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Mirror/catalogue.py) · [Glossary](#glossary)
 
@@ -386,6 +386,26 @@ Keep the host key private. The generator checks signatures, installer identity a
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/Measurement/Measurement.cr) · [Glossary](#glossary)
 
+## Isolated compilation analysis
+
+```sh
+ism tools detectCompilationPolicy Yajl
+```
+
+**How to use it**
+
+Run ism security set host compilationanalysis required first. Install and verify dependencies in advance. Detection measures a temporary build. Test enforces the proposed policy. Both inspect staged files and discard them.
+
+**Why ISM does this**
+
+Use withOption=Pass1 for a declared pass. Use withEachOption to vary one option at a time or withAllCombinations for valid combinations. Review the count before confirming. Each build runs separately so previous files cannot affect it.
+
+**What to check**
+
+Find the signed session with showCompilationPolicyHistory. Run ism tools generateCompilationPolicy Yajl in an empty directory. Review CompilationPolicy.inf and test it explicitly. A successful run covers only the paths exercised.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/CompilationAnalysis.cr) · [Glossary](#glossary)
+
 ## Glossary
 
 **Host** — The machine running ISM.
@@ -425,3 +445,5 @@ Keep the host key private. The generator checks signatures, installer identity a
 **Log** — A record of actions and failures from one run.
 
 **Measurement** — Counts of calls observed while a command ran.
+
+**Analysis** — A temporary build that never publishes its output.

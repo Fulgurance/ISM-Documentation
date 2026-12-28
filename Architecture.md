@@ -212,17 +212,17 @@ ism software Python showbuildenvironment
 
 **How to use it**
 
-An installer describes preparation, configuration, compilation and staged installation. ISM compiles the analysed installer and checks the cached executable before launching a phase.
+Each recipe phase starts in a new process. For a file copy, ISM opens both ends and starts a small Crystal helper for that file. It can read, write and exit. Four transfers can run at once.
 
 **Why ISM does this**
 
-Fresh workers limit process state carried between phases. A checkpoint records progress for compatible inputs. A changed recipe or effective isolation setting can make that progress unusable.
+Keeping the helper small limits what it can do if a transfer fails. The manager hashes the result before replacing the destination. Earlier phases can still leave files behind.
 
 **What to check**
 
-The workspace can still contain files written by earlier phases. A new process cannot prove those files are safe. The installation task retains responsibility for publication.
+Build Runtime.cr with --prelude=empty. Install the executable as /usr/lib/ism/ism-file-worker, owned by root with mode 0755. Its contents contribute to checkpoint validation.
 
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/Worker/Cache.cr) · [Glossary](#glossary)
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/FileWorker/FileWorker.cr) · [Glossary](#glossary)
 
 ## Verified build inputs
 
@@ -267,20 +267,20 @@ Review the effective settings and dependencies of protections before lowering th
 ## Command filtering
 
 ```sh
-ism security show systemcallfiltering
+ism security show individualargumentrestrictions
 ```
 
 **How to use it**
 
-A system call is a request to the kernel. ISM uses libseccomp filters. CompilationPolicy.inf can restrict external commands by phase, command, option and pass.
+Basic filtering defaults to Automatic. Individual policies and their argument restrictions start disabled. Enable the parent control at least as strictly as the child. Check new permissions in the plan.
 
 **Why ISM does this**
 
-The internal rules set a ceiling. Per-command policies narrow the operations available. Basic filtering starts in Automatic and individual compilation policies start disabled.
+A policy can narrow socket domains or memory protections for one command. Make and Make.2 identify separate invocations. Internal limits still apply when basic filtering is active.
 
 **What to check**
 
-Required individual coverage can stop an uncovered build. A trace only records paths actually exercised. Provider traces need review. The proposed eBPF measurement workflow is still pending.
+Use ism security syscall usage wait4 to inspect signed grants. A grant records permission. A trace records actual calls during one test and can miss other paths.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/CallFilter/Policy.cr) · [Glossary](#glossary)
 
@@ -300,7 +300,7 @@ SecurityMap.inf describes publication requirements. Keeping publication separate
 
 **What to check**
 
-A safe final permission mode cannot constrain what a compiler did earlier. Review build isolation separately. Kernel build commands and privileged shell handling still need their own review.
+A safe final permission mode cannot constrain what a compiler did earlier. Review build isolation separately. Kernel builds use a private working copy. The manager transfers selected boot files and staged modules separately. Test the complete boot process in a disposable VM.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/Publication.cr) · [Glossary](#glossary)
 
@@ -347,22 +347,22 @@ Investigate unexpected modifications before rebuilding consumers. Preserve logs 
 ## Troubleshooting
 
 ```sh
-ism security history Bash
+ism security syscall show socket
 ```
 
 **How to use it**
 
-Start with the first failing phase and the log path printed by ISM. The session records technical events alongside output. Keep that directory before retrying.
+Start with the first failing phase and the log path ISM prints. Build helpers parse arguments directly. Shell expansion and automatic profile loading can no longer supply missing values.
 
 **Why ISM does this**
 
-A later failure can reflect an earlier interruption. Session records let you connect a task failure with its operation even after terminal output has disappeared.
+Bubblewrap reports a child PID and exit status. ISM rejects incomplete success reports. A SIGSYS failure can indicate a policy denial. Status alone cannot identify the blocked call.
 
 **What to check**
 
-Review logs for sensitive paths and values before sharing. Security history describes build conditions. It cannot reconstruct a missing terminal session or undo a storage transaction.
+Check the command identifier and the active policy. Collect an authorised summary in an isolated test and review it before changing permissions. Never grant a call solely because it appeared in a trace.
 
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Log/Session/Session.cr) · [Glossary](#glossary)
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/Worker/Supervision.cr) · [Glossary](#glossary)
 
 ## Glossary
 

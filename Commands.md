@@ -2306,6 +2306,80 @@ Use this when maintaining a port. Check the generated graph after changing requi
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/CompileDependencies/CompileDependencies.cr) · [Glossary](#glossary)
 
+## System calls
+
+### security syscall (-sy)
+
+Explore system calls and signed permissions.
+
+`ism security syscall [command]`
+
+```sh
+ism security syscall search wait
+```
+
+Open SystemCalls-Main for descriptions. A permission in a signed record does not prove a call ran.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Syscall/Syscall.cr) · [Glossary](#glossary)
+
+### security syscall search (-se)
+
+Find calls by name or description.
+
+`ism security syscall search [query]`
+
+```sh
+ism security syscall search wait
+```
+
+Open SystemCalls-Main for descriptions. A permission in a signed record does not prove a call ran.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Syscall/Search/Search.cr) · [Glossary](#glossary)
+
+### security syscall show (-s)
+
+Describe a native system call.
+
+`ism security syscall show [name or number]`
+
+```sh
+ism security syscall show wait4
+```
+
+Use a name or native number. Resolve conflicting descriptions with SystemCalls-Main:socket.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Syscall/Show/Show.cr) · [Glossary](#glossary)
+
+### security syscall usage (-u)
+
+Find installed software granted a call.
+
+`ism security syscall usage [name]`
+
+```sh
+ism security syscall usage wait4
+```
+
+Open SystemCalls-Main for descriptions. A permission in a signed record does not prove a call ran.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Syscall/Usage/Usage.cr) · [Glossary](#glossary)
+
+## Policy generation
+
+### tools generatecompilationpolicy (-g)
+
+Print a candidate from measured system calls.
+
+`ism tools generatecompilationpolicy [software or directory] [measurements?]`
+
+```sh
+ism tools generatecompilationpolicy ./Zlib/1.3.1 ./measurements
+```
+
+Use BUILD.Make.bpf with @calls[0]: 12 or BUILD.Make.strace from strace -f -c. Review the output manually.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/GenerateCompilationPolicy/GenerateCompilationPolicy.cr) · [Glossary](#glossary)
+
 ## Glossary
 
 **Host** — The machine running ISM.

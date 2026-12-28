@@ -4,7 +4,7 @@ Begin with `ism version show`, `ism settings show` and `ism plan show`. These co
 
 | Guide | Read online | Download |
 | --- | --- | --- |
-| Browse all 161 commands and menus with examples | [Command reference](Commands.md) | [PDF](ISM-Commands.pdf) |
+| Browse all 166 commands and menus with examples | [Command reference](Commands.md) | [PDF](ISM-Commands.pdf) |
 | Follow the installation process and explore design decisions | [How ISM works](Architecture.md) | [PDF](ISM-Architecture.pdf) |
 
 The examples are independent. Some require particular ports, an installed release or a configured target. Check the selected disk before resolving any storage changes.
@@ -13,4 +13,4 @@ The examples are independent. Some require particular ports, an installed releas
 
 [Commit reports](Commits/) record changes to [ISM](https://github.com/Fulgurance/ISM). Reports use `Commits/YYYY-MM-DD_HH-MM-SS_UTC/<full-commit-hash>.pdf`. The folder uses the Git committer time in UTC. Reports created in the same second share a directory. Nine historical reports from 4–5 June 2024 retain their recorded timestamps because their commits were absent from local history. The manuals link to the master branch, which can change after publication.
 
-This review edition describes the split into CoreLibraries.cr and MainLibraries.cr. The proposed kernel isolation changes and eBPF measurement workflow remain under review.
+This edition covers command supervision, syscall catalogues and per-command argument restrictions. The measurement utility imports summaries from separately authorised tests. See [the worker installation steps](https://github.com/Fulgurance/ISM#install-the-file-worker) before testing a build.

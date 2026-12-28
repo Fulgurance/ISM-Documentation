@@ -234,17 +234,17 @@ ism security host dependencyintegrity
 
 **How to use it**
 
-ISM checks selected resources against installation evidence. EROFS packages a read-only view. dm-verity checks blocks against a trusted root. OverlayFS combines views.
+ISM checks live files against signed records and packages them in EROFS. Linux attaches the open image read-only. ISM checks its identity and size, then verifies the image against the signed root hash. dm-verity checks each block as the build reads it.
 
 **Why ISM does this**
 
-Grouping large selections keeps the layer count manageable. Reusing mappings saves setup time. Live resource checks are separate because a cached image cannot report later edits to installed files.
+An open file keeps a rename from redirecting attachment. OverlayFS combines layers and ISM groups large selections. ISM verifies reused images again. A mismatch stops the build. Linux releases the device after the last reference closes.
 
 **What to check**
 
-If the cache is too small, free space on the reported filesystem and retry. ISM does not move the cache to another disk. Without filesystem isolation, builds can still see the normal host or target tree.
+The host needs /dev/loop-control and LOOP_CONFIGURE (Linux 5.8 or a backport). A private copy needs Automatic, filesystem isolation and Reduced fallback permission. If the cache is full, free space there. ISM never switches disks automatically.
 
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/ImageMounts.cr) · [Glossary](#glossary)
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/ImageMounts.cr) · [Glossary](#glossary) · [Linux loop devices](https://man7.org/linux/man-pages/man4/loop.4.html)
 
 ## Security settings
 
@@ -495,7 +495,7 @@ Use `ism security show` with a protection name to read its description. The firs
 | SourceAuthentication | Required | Authenticate the catalogue and verify SHA-512 before extraction. |
 | InstallationSigning | Required | Sign installation evidence, including the recorded protections. |
 | IntegrityChecks | Required | Authenticate installed records and verify selected resources. Use ism security verify for a full live check. |
-| DependencyIntegrity | Disabled | Use dm-verity for verified images. A private verified copy provides reduced protection. |
+| DependencyIntegrity | Disabled | Verified images need dm-verity and native Linux loop support. Private verified copies provide reduced protection. |
 | VulnerabilityChecks | Automatic | Use available advisories for dependency choices and patch review. Report missing coverage. |
 | CatalogueFreshness | Required | Require unexpired metadata. Automatic also refreshes and rejects expired metadata. Disabled permits expired signed catalogues with a warning. |
 | FilesystemIsolation | Disabled | Use the verified dependency view for build commands. Without images ISM prepares private verified copies. |

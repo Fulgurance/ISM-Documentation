@@ -1141,10 +1141,10 @@ Select an implementation or restore Automatic.
 `ism security host <protection> setImplementation <value>`
 
 ```sh
-ism security host dependencyintegrity setImplementation authenticatedfuse
+ism security host workspaceintegrity setImplementation automatic
 ```
 
-AuthenticatedFuse needs Required filesystem isolation, Automatic integrity and Reduced fallback. It checks data in userspace.
+WorkspaceIntegrity tries BtrfsSnapshot, Reflink and PrivateCopy. All verify the copied tree. PrivateCopy needs more space.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/SetImplementation/SetImplementation.cr) · [Glossary](#glossary)
 
@@ -1339,10 +1339,10 @@ Select an implementation or restore Automatic.
 `ism security target <protection> setImplementation <value>`
 
 ```sh
-ism security target dependencyintegrity setImplementation fsverityimage
+ism security target workspaceintegrity setImplementation automatic
 ```
 
-Choose dmverity, fsverityimage, authenticatedfuse, fsverityfiles or verifiedcopy. Check the host and target requirements first.
+WorkspaceIntegrity tries BtrfsSnapshot, Reflink and PrivateCopy. All verify the copied tree. PrivateCopy needs more space.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/SetImplementation/SetImplementation.cr) · [Glossary](#glossary)
 
@@ -2815,6 +2815,7 @@ Use `ism security show` with a protection name to read its description. The firs
 | CompilationAnalysis | Disabled | Allow dedicated temporary policy builds with mandatory isolation and measurement. |
 | CompilationMeasurement | Disabled | Count calls during external build commands. When enabled, measurement needs a working collector. |
 | KernelDependencyVerification | Automatic | Require kernel checks or permit authorised userspace methods. Inactive when dependency integrity is disabled. |
+| WorkspaceIntegrity | Automatic | Verify signed workspace inventories between compilation phases. |
 | ElfInspection | Required | Inspect each binary in isolation. Libelf is preferred. Readelf requires a separate tools directory. |
 
 ## Glossary
@@ -2872,3 +2873,5 @@ Use `ism security show` with a protection name to read its description. The firs
 **FUSE worker** — An isolated process that checks and serves dependency files to the kernel.
 
 **ELF inspection** — A check of the libraries, symbol versions and security properties of an executable or shared library.
+
+**Working copy** — A writable copy made on demand from prepared sources, private to one build attempt.

@@ -546,6 +546,26 @@ Readelf adds a cross-check, startup time and temporary memory. Prepare the isola
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/Elf/Inspection/Inspection.cr) · [Glossary](#glossary)
 
+## Private workspaces
+
+```sh
+ism security host workspaceintegrity
+```
+
+**How to use it**
+
+ISM creates a private directory for each attempt. Use sourcePath for prepared inputs and buildPath for separate output. For software that writes into its sources, use inSourceBuildPath. Pass entry: "Static" or entry: "Shared" to keep two builds separate. stagedPath holds the installation output.
+
+**Why ISM does this**
+
+A restricted Crystal worker checks complete inventories. The manager signs phase records and Zstandard checkpoints with a separate Ed25519 key. Install Libarchive with Zstandard on the host. Inspect any authentication failure before retrying.
+
+**What to check**
+
+Btrfs snapshots share initial storage. Reflinks process each file. Full copies need the most space. On GCC sources the prototypes took 2.78, 6.72 and 7.40 seconds including checks. The scanner used about 9 MiB plus filesystem cache. GENERAL defaults to compilationCheckpoints true and retainFailedWorkspaces false. Never run retained files.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Software/Workspace.cr) · [Glossary](#glossary)
+
 ## Security defaults
 
 Use `ism security show` with a protection name to read its description. The first three protections and ElfInspection are mandatory. The fallback default is Equivalent.
@@ -569,6 +589,7 @@ Use `ism security show` with a protection name to read its description. The firs
 | CompilationAnalysis | Disabled | Allow dedicated temporary policy builds with mandatory isolation and measurement. |
 | CompilationMeasurement | Disabled | Count calls during external build commands. When enabled, measurement needs a working collector. |
 | KernelDependencyVerification | Automatic | Require kernel checks or permit authorised userspace methods. Inactive when dependency integrity is disabled. |
+| WorkspaceIntegrity | Automatic | Verify signed workspace inventories between compilation phases. |
 | ElfInspection | Required | Inspect each binary in isolation. Libelf is preferred. Readelf requires a separate tools directory. |
 
 ## Glossary
@@ -626,3 +647,5 @@ Use `ism security show` with a protection name to read its description. The firs
 **FUSE worker** — An isolated process that checks and serves dependency files to the kernel.
 
 **ELF inspection** — A check of the libraries, symbol versions and security properties of an executable or shared library.
+
+**Working copy** — A writable copy made on demand from prepared sources, private to one build attempt.

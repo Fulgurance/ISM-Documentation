@@ -1130,7 +1130,7 @@ Reset the default and clear all fallback exceptions.
 ism security host resetFallback
 ```
 
-Restores Equivalent and clears all fallback exceptions in this scope, including an incompatible VerifiedCopy preference.
+Restores Equivalent and clears all fallback exceptions in this scope, including an incompatible reduced preference.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/ResetFallback/ResetFallback.cr) · [Glossary](#glossary)
 
@@ -1141,10 +1141,10 @@ Select an implementation or restore Automatic.
 `ism security host <protection> setImplementation <value>`
 
 ```sh
-ism security host compilationmeasurement setImplementation ebpf
+ism security host dependencyintegrity setImplementation fsverityfiles
 ```
 
-Choose ebpf or strace for measurement. Automatic restores the default order.
+For individual files, enable filesystem isolation, Automatic integrity and Reduced fallback. Linux verifies file contents during reads. Paths lack continuous authentication.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/SetImplementation/SetImplementation.cr) · [Glossary](#glossary)
 
@@ -1286,7 +1286,7 @@ Reset the default and clear all fallback exceptions.
 ism security target resetFallback
 ```
 
-Restores Equivalent and clears all fallback exceptions in this scope, including an incompatible VerifiedCopy preference.
+Restores Equivalent and clears all fallback exceptions in this scope, including an incompatible reduced preference.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/ResetFallback/ResetFallback.cr) · [Glossary](#glossary)
 
@@ -1300,7 +1300,7 @@ Select an implementation or restore Automatic.
 ism security target dependencyintegrity setImplementation fsverityimage
 ```
 
-Choose dmverity, fsverityimage or verifiedcopy. Automatic prefers dm-verity. A private copy requires Reduced permission.
+Choose dmverity, fsverityimage, fsverityfiles or verifiedcopy. The last two need Automatic integrity, Reduced fallback and filesystem isolation.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/SetImplementation/SetImplementation.cr) · [Glossary](#glossary)
 
@@ -2717,8 +2717,8 @@ Use `ism security show` with a protection name to read its description. The firs
 | SourceAuthentication | Required | Authenticate the catalogue and verify SHA-512 before extraction. |
 | InstallationSigning | Required | Sign installation evidence, including the recorded protections. |
 | IntegrityChecks | Required | Authenticate installed records and verify selected resources. Use ism security verify for a full live check. |
-| DependencyIntegrity | Disabled | Verify dependency images with dm-verity or fs-verity. Private verified copies provide reduced protection. |
-| DependencyPreverification | Required | Read the entire protected image before each use. Inactive for private copies and when dependency integrity is disabled. |
+| DependencyIntegrity | Disabled | Verify a dependency image or an authorised selection of files. FsVerityFiles and VerifiedCopy offer reduced protection. |
+| DependencyPreverification | Required | Read each protected image or file selection before use. Inactive for private copies and when dependency integrity is disabled. |
 | VulnerabilityChecks | Automatic | Use available advisories for dependency choices and patch review. Report missing coverage. |
 | CatalogueFreshness | Required | Require unexpired metadata. Automatic also refreshes and rejects expired metadata. Disabled permits expired signed catalogues with a warning. |
 | FilesystemIsolation | Disabled | Use the verified dependency view for build commands. Without images ISM prepares private verified copies. |
@@ -2775,7 +2775,7 @@ Use `ism security show` with a protection name to read its description. The firs
 
 **Fallback** — A permitted alternative when the first method cannot run.
 
-**Verified copy** — A private set of inputs checked during preparation.
+**Protected files** — Files checked by Linux on each read, with a signed directory inventory.
 
 **Implementation** — The method ISM uses to provide a protection.
 

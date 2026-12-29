@@ -242,7 +242,7 @@ ISM checks the signed SHA-512 evidence and passes the same open file to Linux. D
 
 **What to check**
 
-DependencyPreverification reads the full image before use in Required and Automatic modes. Disabled skips this scan. Unread damage may go undetected. Equivalent fallback can switch methods between builds when support is missing. ISM retains the replacement for the transaction while it remains usable.
+DependencyPreverification reads each protected file or image before use in Required and Automatic modes. Disabled skips this scan. Unread damage may go undetected. Equivalent fallback can switch methods between builds when support is missing. ISM retains the replacement for the transaction while it remains usable.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/ImageMounts.cr) · [Glossary](#glossary) · [EROFS](https://docs.kernel.org/filesystems/erofs.html) · [Linux loop devices](https://man7.org/linux/man-pages/man4/loop.4.html) · [Linux fs-verity](https://docs.kernel.org/filesystems/fsverity.html)
 
@@ -426,25 +426,25 @@ Only a recognised capability gap permits another method. Invalid signatures, cha
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/Security/Resolution/Resolution.cr) · [Glossary](#glossary)
 
-## Private verified copies
+## Individual protected files
 
 ```sh
-ism security host dependencyintegrity setFallback reduced
+ism security host dependencyintegrity setImplementation fsverityfiles
 ```
 
 **How to use it**
 
-To allow this fallback, enable filesystem isolation and set dependency integrity to Automatic. The example grants permission to use a private copy when both image methods are unavailable. It does not force a switch.
+First enable filesystem isolation. Set dependency integrity to Automatic and its fallback to Reduced. Use this method if your cache supports fs-verity and immutable flags. No image or loop device is needed.
 
 **Why ISM does this**
 
-Both image methods verify reads. ISM checks the private copy during preparation. The copy keeps the build view separate but lacks continuous verification. Required dependency integrity excludes this option.
+ISM keeps a private tree per selection. It verifies a signed inventory, checks immutable flags and mounts the tree read-only. Linux checks regular file contents on reads. A VerifiedCopy lacks that continuous check.
 
 **What to check**
 
-Allow extra disk space. If dependency integrity is disabled, filesystem isolation can still prepare private copies. Check the selected method and any missing guarantee before confirming the build.
+Metadata and paths lack continuous cryptographic verification. A privileged process could change a symbolic link owner. Required integrity excludes both reduced methods. Allow disk space for overlapping selections. A changed signature or missing flag stops reuse.
 
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/ImageMounts.cr) · [Glossary](#glossary)
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/DependencyView.cr) · [Glossary](#glossary)
 
 ## Security tools in the plan
 
@@ -482,7 +482,7 @@ Use ism security target setFallback disabled to prevent switching for protection
 
 **What to check**
 
-To clear all target fallback exceptions, run ism security target resetFallback. This restores Equivalent and clears an incompatible VerifiedCopy preference. Review the pending changes before resolving the plan.
+To clear all target fallback exceptions, run ism security target resetFallback. This restores Equivalent and clears an incompatible reduced preference. Review the pending changes before resolving the plan.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/ProtectionSettings.cr) · [Glossary](#glossary)
 
@@ -495,8 +495,8 @@ Use `ism security show` with a protection name to read its description. The firs
 | SourceAuthentication | Required | Authenticate the catalogue and verify SHA-512 before extraction. |
 | InstallationSigning | Required | Sign installation evidence, including the recorded protections. |
 | IntegrityChecks | Required | Authenticate installed records and verify selected resources. Use ism security verify for a full live check. |
-| DependencyIntegrity | Disabled | Verify dependency images with dm-verity or fs-verity. Private verified copies provide reduced protection. |
-| DependencyPreverification | Required | Read the entire protected image before each use. Inactive for private copies and when dependency integrity is disabled. |
+| DependencyIntegrity | Disabled | Verify a dependency image or an authorised selection of files. FsVerityFiles and VerifiedCopy offer reduced protection. |
+| DependencyPreverification | Required | Read each protected image or file selection before use. Inactive for private copies and when dependency integrity is disabled. |
 | VulnerabilityChecks | Automatic | Use available advisories for dependency choices and patch review. Report missing coverage. |
 | CatalogueFreshness | Required | Require unexpired metadata. Automatic also refreshes and rejects expired metadata. Disabled permits expired signed catalogues with a warning. |
 | FilesystemIsolation | Disabled | Use the verified dependency view for build commands. Without images ISM prepares private verified copies. |
@@ -553,7 +553,7 @@ Use `ism security show` with a protection name to read its description. The firs
 
 **Fallback** — A permitted alternative when the first method cannot run.
 
-**Verified copy** — A private set of inputs checked during preparation.
+**Protected files** — Files checked by Linux on each read, with a signed directory inventory.
 
 **Implementation** — The method ISM uses to provide a protection.
 

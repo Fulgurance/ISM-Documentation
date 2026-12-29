@@ -238,7 +238,7 @@ Enable DependencyIntegrity first. ISM normally tries dm-verity, which needs Devi
 
 **Why ISM does this**
 
-Both verify blocks on read. ISM checks signed SHA-512 evidence and uses the same open file. Direct and loop mounts can share one FsVerityImage. Compression takes time and saves disk space. Separate methods can store duplicate data. Reads use page cache. Peak RAM is unmeasured.
+Both methods check blocks during reads. ISM signs the format, validates the mounted tree and binds the verified file. Direct and loop mounts can share one FsVerityImage. Separate formats consume separate cache space. Unexpected changes stop preparation.
 
 **What to check**
 
@@ -438,11 +438,11 @@ First enable filesystem isolation. Set dependency integrity to Automatic and its
 
 **Why ISM does this**
 
-FsVerityFiles checks regular file contents on reads. Its signed inventory and immutable flags protect a separate tree per selection. Creating many files takes time and disk space. VerifiedCopy spends time copying and checking files with no continuous checks.
+FsVerityFiles verifies regular files on reads and seals each tree separately. VerifiedCopy checks the private tree before use and before installation. It uses immutable flags where supported. Temporary changes between checks can escape detection.
 
 **What to check**
 
-Neither reduced method continuously authenticates paths and metadata. Required integrity excludes both. A changed signature or missing flag stops reuse. Allow disk space for overlapping trees. Both use file cache memory. Peak RAM depends on the workload and has not been measured.
+Required excludes both methods. Paths and metadata lack continuous authentication. Copying and hashing cost time. Budget uncompressed disk space per tree. Memory-backed work areas may use RAM or swap. Peak usage varies by build. Invalid evidence stops the operation.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/DependencyView.cr) · [Glossary](#glossary)
 
@@ -454,7 +454,7 @@ ism security target dependencyintegrity addAlternative dmverity
 
 **How to use it**
 
-Suppose your target prefers FsVerityImage. Add DmVerity as a standby and check ism plan show for its tools. Both methods need EROFS creation and ELF inspection. Only DmVerity needs Device Mapper and veritysetup.
+For a target using FsVerityImage, add DmVerity as a standby and check ism plan show. Both need an image builder and ELF inspection. Only DmVerity needs Device Mapper and veritysetup.
 
 **Why ISM does this**
 
@@ -485,6 +485,26 @@ Use ism security target setFallback disabled to prevent switching for protection
 To clear all target fallback exceptions, run ism security target resetFallback. This restores Equivalent and clears an incompatible reduced preference. Review the pending changes before resolving the plan.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/ProtectionSettings.cr) · [Glossary](#glossary)
+
+## Dependency image formats
+
+```sh
+ism security host dependencyintegrity setFormat automatic
+```
+
+**How to use it**
+
+Automatic tries EROFS first and SquashFS second. To reverse the order, use setFormat squashfs followed by addFormat erofs. Use target to stage changes. Profiles retain the order. Check ism plan show for providers and kernel requirements.
+
+**Why ISM does this**
+
+SquashFS needs a loop device and cannot preserve POSIX access rules. ISM skips it for those selections. Before cache publication, ISM verifies paths, contents, ownership, restricted modes, attributes and links. Unexpected differences stop the build.
+
+**What to check**
+
+Local medians for 837 files, four workers and Zstandard level 3. EROFS took 0.94 s for 25.96 MiB at 64.85 MiB peak RSS. SquashFS took 0.09 s for 22.98 MiB at 71.82 MiB peak RSS. These figures cover the builder only. Both formats need verity for continuous protection.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/DependencyInventory.cr) · [Glossary](#glossary)
 
 ## Security defaults
 
@@ -558,3 +578,5 @@ Use `ism security show` with a protection name to read its description. The firs
 **Implementation** — The method ISM uses to provide a protection.
 
 **Inheritance** — Following the scope default until you set an exception.
+
+**Image format** — The layout used to store a compressed dependency tree.

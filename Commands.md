@@ -1,6 +1,6 @@
 # Command reference
 
-Explore 189 commands and menus. Choose a section to see examples and shortcuts.
+Explore 195 commands and menus. Choose a section to see examples and shortcuts.
 
 [Glossary](#glossary)
 
@@ -1218,6 +1218,48 @@ Remove loop devices to require direct image mounts. Keep one attachment. Review 
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/RemoveAttachment/RemoveAttachment.cr) · [Glossary](#glossary)
 
+### security host setformat (-sfo)
+
+Allow only EROFS or SquashFS. Automatic restores both in that order.
+
+`ism security host dependencyintegrity setFormat <value>`
+
+```sh
+ism security host dependencyintegrity setFormat squashfs
+```
+
+Choose erofs or squashfs to permit just one format. Automatic restores EROFS first and SquashFS second. This leaves integrity enforcement unchanged.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/SetFormat/SetFormat.cr) · [Glossary](#glossary)
+
+### security host addformat (-af)
+
+Allow an additional dependency image format.
+
+`ism security host dependencyintegrity addFormat <value>`
+
+```sh
+ism security host dependencyintegrity addFormat erofs
+```
+
+After setFormat squashfs, add EROFS so access rules can be preserved. Both formats need matching builders and kernel support.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/AddFormat/AddFormat.cr) · [Glossary](#glossary)
+
+### security host removeformat (-rfo)
+
+Exclude an image format. Keep at least one.
+
+`ism security host dependencyintegrity removeFormat <value>`
+
+```sh
+ism security host dependencyintegrity removeFormat squashfs
+```
+
+Keep at least one format. SquashFS needs a loop device. A target change waits for plan resolution.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/RemoveFormat/RemoveFormat.cr) · [Glossary](#glossary)
+
 ### security host reset (-re)
 
 Restore minimal settings for this scope or protection.
@@ -1373,6 +1415,48 @@ ism security target dependencyintegrity removeAttachment loopdevice
 Remove loop devices to require direct image mounts. Keep one attachment. Review the target plan before applying changes.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/RemoveAttachment/RemoveAttachment.cr) · [Glossary](#glossary)
+
+### security target setformat (-sfo)
+
+Allow only EROFS or SquashFS. Automatic restores both in that order.
+
+`ism security target dependencyintegrity setFormat <value>`
+
+```sh
+ism security target dependencyintegrity setFormat squashfs
+```
+
+Choose erofs or squashfs to permit just one format. Automatic restores EROFS first and SquashFS second. This leaves integrity enforcement unchanged.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/SetFormat/SetFormat.cr) · [Glossary](#glossary)
+
+### security target addformat (-af)
+
+Allow an additional dependency image format.
+
+`ism security target dependencyintegrity addFormat <value>`
+
+```sh
+ism security target dependencyintegrity addFormat erofs
+```
+
+After setFormat squashfs, add EROFS so access rules can be preserved. Both formats need matching builders and kernel support.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/AddFormat/AddFormat.cr) · [Glossary](#glossary)
+
+### security target removeformat (-rfo)
+
+Exclude an image format. Keep at least one.
+
+`ism security target dependencyintegrity removeFormat <value>`
+
+```sh
+ism security target dependencyintegrity removeFormat squashfs
+```
+
+Keep at least one format. SquashFS needs a loop device. A target change waits for plan resolution.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/RemoveFormat/RemoveFormat.cr) · [Glossary](#glossary)
 
 ### security target reset (-re)
 
@@ -2780,3 +2864,5 @@ Use `ism security show` with a protection name to read its description. The firs
 **Implementation** — The method ISM uses to provide a protection.
 
 **Inheritance** — Following the scope default until you set an exception.
+
+**Image format** — The layout used to store a compressed dependency tree.

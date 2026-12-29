@@ -1,6 +1,6 @@
 # Command reference
 
-Explore 195 commands and menus. Choose a section to see examples and shortcuts.
+Explore 199 commands and menus. Choose a section to see examples and shortcuts.
 
 [Glossary](#glossary)
 
@@ -1862,17 +1862,45 @@ Host setting. Check whether services will need manual setup.
 
 ### settings host setbuildjobs (-sbj)
 
-Set parallel build jobs for the host. Use a positive integer.
+Set host build jobs to automatic or a positive integer.
 
-`ism settings host setbuildjobs N`
+`ism settings host setbuildjobs automatic|N`
 
 ```sh
-ism settings host setbuildjobs 8
+ism settings host setbuildjobs automatic
 ```
 
-Host setting. Lower this number if builds run out of memory.
+Recalculate at each phase or request a number. Port and CPU limits still apply.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetBuildJobs/SetBuildJobs.cr) · [Glossary](#glossary)
+
+### settings host setmemoryperjob (-sm)
+
+Set the memory estimate per job. Use MiB, GiB or default.
+
+`ism settings host setmemoryperjob SIZE|default`
+
+```sh
+ism settings host setmemoryperjob 1536MiB
+```
+
+Start at 1 GiB per job. A larger port estimate takes precedence. Use default to reset.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetMemoryPerJob/SetMemoryPerJob.cr) · [Glossary](#glossary)
+
+### settings host setparallelism (-spa)
+
+Choose automatic, physical or logical CPU scheduling.
+
+`ism settings host setparallelism automatic|physical|logical`
+
+```sh
+ism settings host setparallelism physical
+```
+
+Physical counts cores. Logical includes sibling threads. Automatic allows extra memory for siblings.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Host/SetParallelism/SetParallelism.cr) · [Glossary](#glossary)
 
 ### settings host setbuildoptions (-sbo)
 
@@ -2326,17 +2354,45 @@ Pending target setting. Check whether services will need manual setup.
 
 ### settings target setbuildjobs (-sbj)
 
-Set parallel build jobs for the target. Use a positive integer.
+Set target build jobs to automatic or a positive integer.
 
-`ism settings target setbuildjobs N`
+`ism settings target setbuildjobs automatic|N`
 
 ```sh
-ism settings target setbuildjobs 8
+ism settings target setbuildjobs automatic
 ```
 
-Pending target setting. Lower this number if builds run out of memory.
+Recalculate at each phase or request a number. Port and CPU limits still apply.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetBuildJobs/SetBuildJobs.cr) · [Glossary](#glossary)
+
+### settings target setmemoryperjob (-sm)
+
+Set the memory estimate per job. Use MiB, GiB or default.
+
+`ism settings target setmemoryperjob SIZE|default`
+
+```sh
+ism settings target setmemoryperjob 1536MiB
+```
+
+Start at 1 GiB per job. A larger port estimate takes precedence. Use default to reset.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetMemoryPerJob/SetMemoryPerJob.cr) · [Glossary](#glossary)
+
+### settings target setparallelism (-spa)
+
+Choose automatic, physical or logical CPU scheduling.
+
+`ism settings target setparallelism automatic|physical|logical`
+
+```sh
+ism settings target setparallelism physical
+```
+
+Physical counts cores. Logical includes sibling threads. Automatic allows extra memory for siblings.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Target/SetParallelism/SetParallelism.cr) · [Glossary](#glossary)
 
 ### settings target setbuildoptions (-sbo)
 

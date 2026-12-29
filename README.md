@@ -4,7 +4,8 @@ Begin with `ism version show`, `ism settings show` and `ism plan show`. These co
 
 | Guide | Read online | Download |
 | --- | --- | --- |
-| Browse all 195 commands and menus with examples | [Command reference](Commands.md) | [PDF](ISM-Commands.pdf) |
+| Browse all 199 commands and menus with examples | [Command reference](Commands.md) | [PDF](ISM-Commands.pdf) |
+| Write a port with the Installer.cr API | [Installer API](Installer-API.md) | [PDF](ISM-Installer-API.pdf) |
 | Follow the installation process and explore design decisions | [How ISM works](Architecture.md) | [PDF](ISM-Architecture.pdf) |
 
 The examples are independent. Some require particular ports, an installed release or a configured target. Check the selected disk before resolving any storage changes.

@@ -62,7 +62,7 @@ Pending target changes let you describe the system before its disk is ready. ISM
 
 **What to check**
 
-A higher job count can raise memory use. A target setting cannot supply a tool missing from the host. Compare both scopes if a change appears to have no effect.
+Build jobs default to automatic. At each phase ISM checks CPU affinity, quota and available memory. It reserves 15% of total memory, bounded from 1 to 4 GiB. The larger of your per-job estimate and the port estimate applies. Use ism settings host setmemoryperjob 1536MiB to adjust it.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/TargetPlan.cr) · [Glossary](#glossary)
 
@@ -162,7 +162,7 @@ Make may only be needed to compile a program. A linked library may also be neede
 
 **What to check**
 
-A cycle can require a suitable installed provider or an intermediate build without an optional feature. If neither works, review the provider declarations before excluding anything.
+BUILDREQUIREMENTS can limit jobs by phase, pass or option. For example, maximumJobs of 1 in PrepareInstallation leaves Build parallel. A minimumMemory requirement must be met. Going above an estimate needs confirmation. Check the plan again if available memory changes.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/InstallationTask.cr) · [Glossary](#glossary)
 

@@ -2654,9 +2654,9 @@ Open SystemCalls-Main for descriptions. A permission in a signed record does not
 
 ### tools detectcompilationpolicy (-d)
 
-Measure a temporary build without installing it. Use withOption=Pass1 to select a pass. withEachOption varies one option at a time. withAllCombinations tests every valid selection.
+Measure a temporary build without installing it. Use withOption=Pass1 to select a pass. withEachOption varies one option at a time.
 
-`ism tools detectcompilationpolicy [software] [withOption=NAME] [withoutOption=NAME] [withEachOption | withAllCombinations]`
+`ism tools detectcompilationpolicy [software] [withOption=NAME] [withoutOption=NAME] [withEachOption]`
 
 ```sh
 ism tools detectcompilationpolicy Yajl
@@ -2668,9 +2668,9 @@ Enable host CompilationAnalysis first. Check the build count before confirming a
 
 ### tools testcompilationpolicy (-t)
 
-Test a supplied policy or the port policy without installing software. Use withOption=Pass1 to select a pass. withEachOption varies one option at a time. withAllCombinations tests every valid selection.
+Test a supplied policy or the port policy without installing software. Use withOption=Pass1 to select a pass. withEachOption varies one option at a time.
 
-`ism tools testcompilationpolicy [software] [policy?] [withOption=NAME] [withoutOption=NAME] [withEachOption | withAllCombinations]`
+`ism tools testcompilationpolicy [software] [policy?] [withOption=NAME] [withoutOption=NAME] [withEachOption]`
 
 ```sh
 ism tools testcompilationpolicy Yajl ./CompilationPolicy.inf

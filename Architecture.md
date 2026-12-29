@@ -138,7 +138,7 @@ ISM downloads Sources.inf and Additions.inf over HTTPS and verifies Sources.sig 
 
 **Why ISM does this**
 
-Each signed entry identifies the file, its owner, size and SHA-512 digest. ISM checks cached and downloaded bytes before use. This removes two extra requests per file when individual checks were required.
+Each signed entry identifies the file, owner, size and SHA-512 digest. A digest must have one size across both catalogues. ISM rejects conflicts before recording a generation and checks the bytes before use.
 
 **What to check**
 
@@ -238,7 +238,7 @@ Enable DependencyIntegrity first. ISM normally tries dm-verity, which needs Devi
 
 **Why ISM does this**
 
-ISM checks the signed SHA-512 evidence and passes the same open file to Linux. Direct and loop attachments can reuse one authenticated FsVerityImage. ISM checks the mount flags and records the attachment in build history. Failed verification stops the build.
+Both verify blocks on read. ISM checks signed SHA-512 evidence and uses the same open file. Direct and loop mounts can share one FsVerityImage. Compression takes time and saves disk space. Separate methods can store duplicate data. Reads use page cache. Peak RAM is unmeasured.
 
 **What to check**
 
@@ -398,7 +398,7 @@ Run ism security host compilationanalysis setState required first. Install and v
 
 **Why ISM does this**
 
-Use withOption=Pass1 for a declared pass. Use withEachOption to vary one option at a time or withAllCombinations for valid combinations. Review the count before confirming. Each build runs separately so previous files cannot affect it.
+Use withOption=Pass1 for a declared pass. Use withEachOption to test the baseline and vary one option at a time. For a specific combination, repeat withOption in a single build. Review the count before confirming a series.
 
 **What to check**
 
@@ -438,11 +438,11 @@ First enable filesystem isolation. Set dependency integrity to Automatic and its
 
 **Why ISM does this**
 
-ISM keeps a private tree per selection. It verifies a signed inventory, checks immutable flags and mounts the tree read-only. Linux checks regular file contents on reads. A VerifiedCopy lacks that continuous check.
+FsVerityFiles checks regular file contents on reads. Its signed inventory and immutable flags protect a separate tree per selection. Creating many files takes time and disk space. VerifiedCopy spends time copying and checking files with no continuous checks.
 
 **What to check**
 
-Metadata and paths lack continuous cryptographic verification. A privileged process could change a symbolic link owner. Required integrity excludes both reduced methods. Allow disk space for overlapping selections. A changed signature or missing flag stops reuse.
+Neither reduced method continuously authenticates paths and metadata. Required integrity excludes both. A changed signature or missing flag stops reuse. Allow disk space for overlapping trees. Both use file cache memory. Peak RAM depends on the workload and has not been measured.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/DependencyView.cr) · [Glossary](#glossary)
 

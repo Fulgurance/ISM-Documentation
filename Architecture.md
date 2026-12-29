@@ -526,9 +526,29 @@ Verification relies on userspace. Worker failure blocks publication. Extended at
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/FuseMount.cr) · [Glossary](#glossary)
 
+## Restricted ELF inspection
+
+```sh
+ism security host elfinspection setImplementation libelf
+```
+
+**How to use it**
+
+Install the matching worker from the README. Reserve six exclusive subordinate user and group IDs for one inspection or nine for four. Use libelf.so.1 and libseccomp. Check the host before installing the target.
+
+**Why ISM does this**
+
+A new process checks each binary. ISM records hardening properties in version 5 installation records. Older records are incompatible. A native reader checks glibc caches. Only cache updates still need ldconfig in native mode.
+
+**What to check**
+
+Readelf adds a cross-check, startup time and temporary memory. Prepare the isolated tools directory before adding it as an alternative. Allow memory for a snapshot and its working copy. A failed inspection stops the operation.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/Elf/Inspection/Inspection.cr) · [Glossary](#glossary)
+
 ## Security defaults
 
-Use `ism security show` with a protection name to read its description. The first three protections are mandatory. The fallback default is Equivalent.
+Use `ism security show` with a protection name to read its description. The first three protections and ElfInspection are mandatory. The fallback default is Equivalent.
 
 | Protection | Default | Purpose |
 | --- | --- | --- |
@@ -549,6 +569,7 @@ Use `ism security show` with a protection name to read its description. The firs
 | CompilationAnalysis | Disabled | Allow dedicated temporary policy builds with mandatory isolation and measurement. |
 | CompilationMeasurement | Disabled | Count calls during external build commands. When enabled, measurement needs a working collector. |
 | KernelDependencyVerification | Automatic | Require kernel checks or permit authorised userspace methods. Inactive when dependency integrity is disabled. |
+| ElfInspection | Required | Inspect each binary in isolation. Libelf is preferred. Readelf requires a separate tools directory. |
 
 ## Glossary
 
@@ -603,3 +624,5 @@ Use `ism security show` with a protection name to read its description. The firs
 **Image format** — The layout used to store a compressed dependency tree.
 
 **FUSE worker** — An isolated process that checks and serves dependency files to the kernel.
+
+**ELF inspection** — A check of the libraries, symbol versions and security properties of an executable or shared library.

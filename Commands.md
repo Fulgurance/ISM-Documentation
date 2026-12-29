@@ -1155,10 +1155,10 @@ Prepare an additional implementation.
 `ism security host <protection> addAlternative <value>`
 
 ```sh
-ism security host compilationmeasurement addAlternative strace
+ism security host elfinspection addAlternative readelf
 ```
 
-Prepare a standby without changing the preferred method. The fallback rule still applies.
+ElfInspection stays Required. Libelf is preferred. Readelf needs a private tools tree and adds time and memory for a second check.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/AddAlternative/AddAlternative.cr) · [Glossary](#glossary)
 
@@ -1172,7 +1172,7 @@ Remove a standby implementation.
 ism security host compilationmeasurement removeAlternative strace
 ```
 
-Removes the standby request. It neither uninstalls the tool nor prohibits an equivalent fallback.
+Keep the installed tool. Removing an ELF standby also revokes permission to switch to it.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/RemoveAlternative/RemoveAlternative.cr) · [Glossary](#glossary)
 
@@ -1370,7 +1370,7 @@ Remove a standby implementation.
 ism security target compilationmeasurement removeAlternative strace
 ```
 
-Removes the standby request. It neither uninstalls the tool nor prohibits an equivalent fallback.
+Keep the installed tool. Removing an ELF standby also revokes permission to switch to it.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/RemoveAlternative/RemoveAlternative.cr) · [Glossary](#glossary)
 
@@ -2794,7 +2794,7 @@ Choose a completed detection by ID or confirm the latest match. Review the file 
 
 ## Security defaults
 
-Use `ism security show` with a protection name to read its description. The first three protections are mandatory. The fallback default is Equivalent.
+Use `ism security show` with a protection name to read its description. The first three protections and ElfInspection are mandatory. The fallback default is Equivalent.
 
 | Protection | Default | Purpose |
 | --- | --- | --- |
@@ -2815,6 +2815,7 @@ Use `ism security show` with a protection name to read its description. The firs
 | CompilationAnalysis | Disabled | Allow dedicated temporary policy builds with mandatory isolation and measurement. |
 | CompilationMeasurement | Disabled | Count calls during external build commands. When enabled, measurement needs a working collector. |
 | KernelDependencyVerification | Automatic | Require kernel checks or permit authorised userspace methods. Inactive when dependency integrity is disabled. |
+| ElfInspection | Required | Inspect each binary in isolation. Libelf is preferred. Readelf requires a separate tools directory. |
 
 ## Glossary
 
@@ -2869,3 +2870,5 @@ Use `ism security show` with a protection name to read its description. The firs
 **Image format** — The layout used to store a compressed dependency tree.
 
 **FUSE worker** — An isolated process that checks and serves dependency files to the kernel.
+
+**ELF inspection** — A check of the libraries, symbol versions and security properties of an executable or shared library.

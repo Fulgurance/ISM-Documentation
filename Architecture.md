@@ -506,6 +506,26 @@ Local medians for 837 files, four workers and Zstandard level 3. EROFS took 0.94
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/DependencyInventory.cr) · [Glossary](#glossary)
 
+## Authenticated FUSE
+
+```sh
+ism security host dependencyintegrity setImplementation authenticatedfuse
+```
+
+**How to use it**
+
+Install the matching worker as described in the README. Allow five subordinate IDs. Set filesystem isolation to Required, dependency integrity to Automatic and its fallback to Reduced. Leave KernelDependencyVerification on Automatic. Required excludes this method.
+
+**Why ISM does this**
+
+A fresh worker serves each phase from one signed container. ISM checks the inventory and salted SHA-512 tree. Each 64 KiB block is checked before delivery. This requires libfuse, seccomp and Linux FUSE. No loop device or OverlayFS is needed.
+
+**What to check**
+
+Verification relies on userspace. Worker failure blocks publication. Extended attributes and ACLs are unsupported. Fresh mounts repeat work. Allow uncompressed disk space and RAM for metadata, cached pages and two copies of the hash table.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/FuseMount.cr) · [Glossary](#glossary)
+
 ## Security defaults
 
 Use `ism security show` with a protection name to read its description. The first three protections are mandatory. The fallback default is Equivalent.
@@ -515,7 +535,7 @@ Use `ism security show` with a protection name to read its description. The firs
 | SourceAuthentication | Required | Authenticate the catalogue and verify SHA-512 before extraction. |
 | InstallationSigning | Required | Sign installation evidence, including the recorded protections. |
 | IntegrityChecks | Required | Authenticate installed records and verify selected resources. Use ism security verify for a full live check. |
-| DependencyIntegrity | Disabled | Verify a dependency image or an authorised selection of files. FsVerityFiles and VerifiedCopy offer reduced protection. |
+| DependencyIntegrity | Disabled | Verify a dependency image or an authorised selection of files. AuthenticatedFuse, FsVerityFiles and VerifiedCopy offer reduced protection. |
 | DependencyPreverification | Required | Read each protected image or file selection before use. Inactive for private copies and when dependency integrity is disabled. |
 | VulnerabilityChecks | Automatic | Use available advisories for dependency choices and patch review. Report missing coverage. |
 | CatalogueFreshness | Required | Require unexpired metadata. Automatic also refreshes and rejects expired metadata. Disabled permits expired signed catalogues with a warning. |
@@ -528,6 +548,7 @@ Use `ism security show` with a protection name to read its description. The firs
 | IndividualArgumentRestrictions | Disabled | Apply a command's narrower socket and memory limits. Requires individual compilation policies. |
 | CompilationAnalysis | Disabled | Allow dedicated temporary policy builds with mandatory isolation and measurement. |
 | CompilationMeasurement | Disabled | Count calls during external build commands. When enabled, measurement needs a working collector. |
+| KernelDependencyVerification | Automatic | Require kernel checks or permit authorised userspace methods. Inactive when dependency integrity is disabled. |
 
 ## Glossary
 
@@ -580,3 +601,5 @@ Use `ism security show` with a protection name to read its description. The firs
 **Inheritance** — Following the scope default until you set an exception.
 
 **Image format** — The layout used to store a compressed dependency tree.
+
+**FUSE worker** — An isolated process that checks and serves dependency files to the kernel.

@@ -1141,10 +1141,10 @@ Select an implementation or restore Automatic.
 `ism security host <protection> setImplementation <value>`
 
 ```sh
-ism security host dependencyintegrity setImplementation fsverityfiles
+ism security host dependencyintegrity setImplementation authenticatedfuse
 ```
 
-For individual files, enable filesystem isolation, Automatic integrity and Reduced fallback. Linux verifies file contents during reads. Paths lack continuous authentication.
+AuthenticatedFuse needs Required filesystem isolation, Automatic integrity and Reduced fallback. It checks data in userspace.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/SetImplementation/SetImplementation.cr) · [Glossary](#glossary)
 
@@ -1342,7 +1342,7 @@ Select an implementation or restore Automatic.
 ism security target dependencyintegrity setImplementation fsverityimage
 ```
 
-Choose dmverity, fsverityimage, fsverityfiles or verifiedcopy. The last two need Automatic integrity, Reduced fallback and filesystem isolation.
+Choose dmverity, fsverityimage, authenticatedfuse, fsverityfiles or verifiedcopy. Check the host and target requirements first.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/SetImplementation/SetImplementation.cr) · [Glossary](#glossary)
 
@@ -2801,7 +2801,7 @@ Use `ism security show` with a protection name to read its description. The firs
 | SourceAuthentication | Required | Authenticate the catalogue and verify SHA-512 before extraction. |
 | InstallationSigning | Required | Sign installation evidence, including the recorded protections. |
 | IntegrityChecks | Required | Authenticate installed records and verify selected resources. Use ism security verify for a full live check. |
-| DependencyIntegrity | Disabled | Verify a dependency image or an authorised selection of files. FsVerityFiles and VerifiedCopy offer reduced protection. |
+| DependencyIntegrity | Disabled | Verify a dependency image or an authorised selection of files. AuthenticatedFuse, FsVerityFiles and VerifiedCopy offer reduced protection. |
 | DependencyPreverification | Required | Read each protected image or file selection before use. Inactive for private copies and when dependency integrity is disabled. |
 | VulnerabilityChecks | Automatic | Use available advisories for dependency choices and patch review. Report missing coverage. |
 | CatalogueFreshness | Required | Require unexpired metadata. Automatic also refreshes and rejects expired metadata. Disabled permits expired signed catalogues with a warning. |
@@ -2814,6 +2814,7 @@ Use `ism security show` with a protection name to read its description. The firs
 | IndividualArgumentRestrictions | Disabled | Apply a command's narrower socket and memory limits. Requires individual compilation policies. |
 | CompilationAnalysis | Disabled | Allow dedicated temporary policy builds with mandatory isolation and measurement. |
 | CompilationMeasurement | Disabled | Count calls during external build commands. When enabled, measurement needs a working collector. |
+| KernelDependencyVerification | Automatic | Require kernel checks or permit authorised userspace methods. Inactive when dependency integrity is disabled. |
 
 ## Glossary
 
@@ -2866,3 +2867,5 @@ Use `ism security show` with a protection name to read its description. The firs
 **Inheritance** — Following the scope default until you set an exception.
 
 **Image format** — The layout used to store a compressed dependency tree.
+
+**FUSE worker** — An isolated process that checks and serves dependency files to the kernel.

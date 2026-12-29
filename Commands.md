@@ -1088,7 +1088,7 @@ Inspect and configure host protections.
 ism security host dependencyintegrity
 ```
 
-Host changes apply immediately. Verified images need native loop support. ISM rebuilds older images on demand.
+Host changes apply immediately. Use ism security show dependencypreverification to review full scans.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/Host.cr) · [Glossary](#glossary)
 
@@ -1255,10 +1255,10 @@ Select an implementation or restore Automatic.
 `ism security target <protection> setImplementation <value>`
 
 ```sh
-ism security target dependencyintegrity setImplementation dmverity
+ism security target dependencyintegrity setImplementation fsverityimage
 ```
 
-Dependency integrity supports dmverity and verifiedcopy. A copy needs Automatic, isolation and Reduced permission.
+Choose dmverity, fsverityimage or verifiedcopy. Automatic prefers dm-verity. A private copy requires Reduced permission.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/SetImplementation/SetImplementation.cr) · [Glossary](#glossary)
 
@@ -2633,7 +2633,8 @@ Use `ism security show` with a protection name to read its description. The firs
 | SourceAuthentication | Required | Authenticate the catalogue and verify SHA-512 before extraction. |
 | InstallationSigning | Required | Sign installation evidence, including the recorded protections. |
 | IntegrityChecks | Required | Authenticate installed records and verify selected resources. Use ism security verify for a full live check. |
-| DependencyIntegrity | Disabled | Verified images use dm-verity with SHA-512 and native Linux loop devices. Private verified copies provide reduced protection. |
+| DependencyIntegrity | Disabled | Verify dependency images with dm-verity or fs-verity. Private verified copies provide reduced protection. |
+| DependencyPreverification | Required | Read the entire protected image before each use. Inactive for private copies and when dependency integrity is disabled. |
 | VulnerabilityChecks | Automatic | Use available advisories for dependency choices and patch review. Report missing coverage. |
 | CatalogueFreshness | Required | Require unexpired metadata. Automatic also refreshes and rejects expired metadata. Disabled permits expired signed catalogues with a warning. |
 | FilesystemIsolation | Disabled | Use the verified dependency view for build commands. Without images ISM prepares private verified copies. |

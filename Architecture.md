@@ -229,20 +229,20 @@ Build Runtime.cr with --prelude=empty. Install the executable as /usr/lib/ism/is
 ## Verified build inputs
 
 ```sh
-ism security host dependencyintegrity
+ism security host dependencyintegrity setImplementation fsverityimage
 ```
 
 **How to use it**
 
-ISM checks live files against signed records and packs them into EROFS. It attaches the same open file read-only, checks its identity and size, then verifies it before each use. New images use SHA-512, a random 32-byte salt and 4096-byte blocks.
+Enable DependencyIntegrity first. ISM normally tries dm-verity, which needs Device Mapper, dmsetup and veritysetup. The example prefers fs-verity. ISM tests the cache filesystem with a temporary file. Both methods need EROFS and loop devices.
 
 **Why ISM does this**
 
-Keeping the file open prevents a rename from redirecting attachment. ISM signs the root hash and verification parameters together. dm-verity checks blocks as the build reads them. A mismatch stops the build. ISM rebuilds older SHA-256 cache entries on demand.
+ISM verifies selected files, packs them into EROFS and signs the method and SHA-512 evidence. Each method has its own cache entries. ISM attaches the same open file it checked. Both methods verify reads. Invalid evidence stops the build.
 
 **What to check**
 
-The host needs /dev/loop-control and LOOP_CONFIGURE. ISM can probe fs-verity with a temporary file and check a protected file against an expected digest. Missing protection fails verification. This helper is internal. Dependency images still use dm-verity. Private copies require Automatic, filesystem isolation and Reduced fallback permission.
+DependencyPreverification reads the full image before use in Required and Automatic modes. Disabled skips this scan. Unread damage may go undetected. Equivalent fallback can switch methods between builds when support is missing. ISM retains the replacement for the transaction while it remains usable.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/ImageMounts.cr) · [Glossary](#glossary) · [Linux loop devices](https://man7.org/linux/man-pages/man4/loop.4.html) · [Linux fs-verity](https://docs.kernel.org/filesystems/fsverity.html)
 
@@ -434,11 +434,11 @@ ism security host dependencyintegrity setFallback reduced
 
 **How to use it**
 
-To allow this fallback, enable filesystem isolation and set dependency integrity to Automatic. The example grants permission to use a private copy if dm-verity is unavailable. It does not force a switch.
+To allow this fallback, enable filesystem isolation and set dependency integrity to Automatic. The example grants permission to use a private copy when both image methods are unavailable. It does not force a switch.
 
 **Why ISM does this**
 
-Dm-verity checks blocks as the build reads them. ISM checks the private copy during preparation. The copy keeps the build view separate but lacks continuous verification. Required dependency integrity excludes this option.
+Both image methods verify reads. ISM checks the private copy during preparation. The copy keeps the build view separate but lacks continuous verification. Required dependency integrity excludes this option.
 
 **What to check**
 
@@ -449,20 +449,20 @@ Allow extra disk space. If dependency integrity is disabled, filesystem isolatio
 ## Security tools in the plan
 
 ```sh
-ism security target compilationmeasurement addAlternative strace
+ism security target dependencyintegrity addAlternative dmverity
 ```
 
 **How to use it**
 
-Suppose target measurement is Required and eBPF is preferred. Add strace as a standby, then run ism plan show. Look for providers of BpfMeasurement and SystemCallTracing in the target requirements.
+Suppose your target prefers FsVerityImage. Add DmVerity as a standby and check ism plan show for its tools. Both methods need EROFS creation and ELF inspection. Only DmVerity needs Device Mapper and veritysetup.
 
 **Why ISM does this**
 
-ISM resolves the tools for an enabled protection through port declarations. Adding a standby prepares its tools. The fallback rule separately controls whether ISM may switch methods.
+A standby prepares software in advance. The fallback setting determines whether ISM may switch. No tool is installed in the middle of a compilation. ISM prioritises unused images of the inactive method during cleanup.
 
 **What to check**
 
-The running host needs its own tools. Installing strace on the target cannot supply the host build. Target support stays unverified until ISM can check it there. Removing a standby request does not uninstall a package.
+The running host needs its own tools. Target software cannot supply the host build. Target support stays unverified until ISM can check it there. Removing a standby request does not uninstall a package.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/Plan.cr) · [Glossary](#glossary)
 
@@ -495,7 +495,8 @@ Use `ism security show` with a protection name to read its description. The firs
 | SourceAuthentication | Required | Authenticate the catalogue and verify SHA-512 before extraction. |
 | InstallationSigning | Required | Sign installation evidence, including the recorded protections. |
 | IntegrityChecks | Required | Authenticate installed records and verify selected resources. Use ism security verify for a full live check. |
-| DependencyIntegrity | Disabled | Verified images use dm-verity with SHA-512 and native Linux loop devices. Private verified copies provide reduced protection. |
+| DependencyIntegrity | Disabled | Verify dependency images with dm-verity or fs-verity. Private verified copies provide reduced protection. |
+| DependencyPreverification | Required | Read the entire protected image before each use. Inactive for private copies and when dependency integrity is disabled. |
 | VulnerabilityChecks | Automatic | Use available advisories for dependency choices and patch review. Report missing coverage. |
 | CatalogueFreshness | Required | Require unexpired metadata. Automatic also refreshes and rejects expired metadata. Disabled permits expired signed catalogues with a warning. |
 | FilesystemIsolation | Disabled | Use the verified dependency view for build commands. Without images ISM prepares private verified copies. |

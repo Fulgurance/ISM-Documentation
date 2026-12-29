@@ -234,17 +234,17 @@ ism security host dependencyintegrity setImplementation fsverityimage
 
 **How to use it**
 
-Enable DependencyIntegrity first. ISM normally tries dm-verity, which needs Device Mapper, dmsetup and veritysetup. The example prefers fs-verity. ISM tests the cache filesystem with a temporary file. Both methods need EROFS and loop devices.
+Enable DependencyIntegrity first. ISM normally tries dm-verity, which needs Device Mapper, dmsetup and veritysetup. The example prefers fs-verity. ISM tests the cache filesystem with a temporary file. DmVerity needs a loop device. FsVerityImage tries direct EROFS first.
 
 **Why ISM does this**
 
-ISM verifies selected files, packs them into EROFS and signs the method and SHA-512 evidence. Each method has its own cache entries. ISM attaches the same open file it checked. Both methods verify reads. Invalid evidence stops the build.
+ISM checks the signed SHA-512 evidence and passes the same open file to Linux. Direct and loop attachments can reuse one authenticated FsVerityImage. ISM checks the mount flags and records the attachment in build history. Failed verification stops the build.
 
 **What to check**
 
 DependencyPreverification reads the full image before use in Required and Automatic modes. Disabled skips this scan. Unread damage may go undetected. Equivalent fallback can switch methods between builds when support is missing. ISM retains the replacement for the transaction while it remains usable.
 
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/ImageMounts.cr) · [Glossary](#glossary) · [Linux loop devices](https://man7.org/linux/man-pages/man4/loop.4.html) · [Linux fs-verity](https://docs.kernel.org/filesystems/fsverity.html)
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/ImageMounts.cr) · [Glossary](#glossary) · [EROFS](https://docs.kernel.org/filesystems/erofs.html) · [Linux loop devices](https://man7.org/linux/man-pages/man4/loop.4.html) · [Linux fs-verity](https://docs.kernel.org/filesystems/fsverity.html)
 
 ## Security settings
 
@@ -458,7 +458,7 @@ Suppose your target prefers FsVerityImage. Add DmVerity as a standby and check i
 
 **Why ISM does this**
 
-A standby prepares software in advance. The fallback setting determines whether ISM may switch. No tool is installed in the middle of a compilation. ISM prioritises unused images of the inactive method during cleanup.
+Implementations-Main supplies kernel requirements for each planned method and attachment. ISM tries the preferred method first. With setAttachment filebacked alone, loop devices are prohibited and only FsVerityImage can mount an image. Use setAttachment automatic to reset.
 
 **What to check**
 

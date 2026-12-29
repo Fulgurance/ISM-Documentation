@@ -1,6 +1,6 @@
 # Command reference
 
-Explore 183 commands and menus. Choose a section to see examples and shortcuts.
+Explore 189 commands and menus. Choose a section to see examples and shortcuts.
 
 [Glossary](#glossary)
 
@@ -1176,6 +1176,48 @@ Removes the standby request. It neither uninstalls the tool nor prohibits an equ
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/RemoveAlternative/RemoveAlternative.cr) · [Glossary](#glossary)
 
+### security host setattachment (-sa)
+
+Allow only this attachment or restore Automatic.
+
+`ism security host dependencyintegrity setAttachment <value>`
+
+```sh
+ism security host dependencyintegrity setAttachment filebacked
+```
+
+Choose filebacked or loopdevice to allow only that attachment. Automatic restores both. Enable dependency integrity separately.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/SetAttachment/SetAttachment.cr) · [Glossary](#glossary)
+
+### security host addattachment (-aa)
+
+Allow another attachment after the preferred one.
+
+`ism security host dependencyintegrity addAttachment <value>`
+
+```sh
+ism security host dependencyintegrity addAttachment loopdevice
+```
+
+After choosing FileBacked, allow LoopDevice second. DmVerity still takes priority if preferred and permitted.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/AddAttachment/AddAttachment.cr) · [Glossary](#glossary)
+
+### security host removeattachment (-ra)
+
+Prohibit an attachment while retaining another.
+
+`ism security host dependencyintegrity removeAttachment <value>`
+
+```sh
+ism security host dependencyintegrity removeAttachment loopdevice
+```
+
+Remove loop devices to require direct image mounts. Keep one attachment. Review the target plan before applying changes.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/RemoveAttachment/RemoveAttachment.cr) · [Glossary](#glossary)
+
 ### security host reset (-re)
 
 Restore minimal settings for this scope or protection.
@@ -1289,6 +1331,48 @@ ism security target compilationmeasurement removeAlternative strace
 Removes the standby request. It neither uninstalls the tool nor prohibits an equivalent fallback.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/RemoveAlternative/RemoveAlternative.cr) · [Glossary](#glossary)
+
+### security target setattachment (-sa)
+
+Allow only this attachment or restore Automatic.
+
+`ism security target dependencyintegrity setAttachment <value>`
+
+```sh
+ism security target dependencyintegrity setAttachment filebacked
+```
+
+Choose filebacked or loopdevice to allow only that attachment. Automatic restores both. Enable dependency integrity separately.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/SetAttachment/SetAttachment.cr) · [Glossary](#glossary)
+
+### security target addattachment (-aa)
+
+Allow another attachment after the preferred one.
+
+`ism security target dependencyintegrity addAttachment <value>`
+
+```sh
+ism security target dependencyintegrity addAttachment loopdevice
+```
+
+After choosing FileBacked, allow LoopDevice second. DmVerity still takes priority if preferred and permitted.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/AddAttachment/AddAttachment.cr) · [Glossary](#glossary)
+
+### security target removeattachment (-ra)
+
+Prohibit an attachment while retaining another.
+
+`ism security target dependencyintegrity removeAttachment <value>`
+
+```sh
+ism security target dependencyintegrity removeAttachment loopdevice
+```
+
+Remove loop devices to require direct image mounts. Keep one attachment. Review the target plan before applying changes.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/RemoveAttachment/RemoveAttachment.cr) · [Glossary](#glossary)
 
 ### security target reset (-re)
 

@@ -218,7 +218,7 @@ ISM prepares embedded workers for file transfer, inventory and checkpoints, ELF 
 
 **Why ISM does this**
 
-ISM verifies each protected copy before use and reopens its descriptor for each launch. Sealed memory avoids repeated disk writes. For 300 local 4 KiB transfers, median time was 270 ms embedded and 266 ms standalone over five runs. This tests warm launches only.
+ISM verifies protected worker copies before launch. The task can reuse compiler hashes from this operation only with matching SHA-512 fs-verity measurements. It rehashes ordinary files and stops on identity changes. Sealed memory avoids repeated writes at a cost in RAM.
 
 **What to check**
 
@@ -302,7 +302,7 @@ SecurityMap.inf describes publication requirements. Keeping publication separate
 
 **What to check**
 
-A safe final permission mode cannot constrain what a compiler did earlier. Review build isolation separately. Kernel builds use a private working copy. The manager transfers selected boot files and staged modules separately. Test the complete boot process in a disposable VM.
+ISM uses libacl for ACLs and libselinux for direct labels. Policy lookup stays external. The ownership sweep pins each entry and skips protected mounts. Missing support can require setfacl, chcon or find with chown. These tools resolve paths again. Keep the target quiescent. Check the logged method. Application errors stop processing.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/Publication.cr) · [Glossary](#glossary)
 
@@ -554,15 +554,15 @@ ism security host workspaceintegrity
 
 **How to use it**
 
-ISM creates a private directory for each attempt. Use sourcePath for prepared inputs and buildPath for separate output. For software that writes into its sources, use inSourceBuildPath. Pass entry: "Static" or entry: "Shared" to keep two builds separate. stagedPath holds the installation output.
+Each attempt gets a private workspace. Use buildPath for outputs and inSourceBuildPath for a writable source copy. Keep sourcePath unchanged after preparation. A hard link from the source tree to another workspace directory is rejected.
 
 **Why ISM does this**
 
-A restricted Crystal worker checks complete inventories. The manager signs phase records and Zstandard checkpoints with a separate Ed25519 key. Install Libarchive with Zstandard on the host. Inspect any authentication failure before retrying.
+ISM signs an inventory with a digest for each top-level branch folded into one root. The worker hashes the bytes it sends to Libarchive. It checks the full inventory against the handoff. ISM rereads the Zstandard archive and verifies the restored tree on resume.
 
 **What to check**
 
-Btrfs snapshots share initial storage. Reflinks process each file. Full copies need the most space. On GCC sources the prototypes took 2.78, 6.72 and 7.40 seconds including checks. The scanner used about 9 MiB plus filesystem cache. GENERAL defaults to compilationCheckpoints true and retainFailedWorkspaces false. Never run retained files.
+Keep compilationCheckpoints true for recovery. No duration threshold applies. Authentication errors stop the build. Three local saves of the GCC source tree had a median of 13.18 s versus 12.06 s before. CPU time fell from 20.91 to 17.27 s. Peak process memory grew from 10.8 to 14 MiB. See the README for test limits.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Software/Workspace.cr) · [Glossary](#glossary)
 

@@ -472,7 +472,7 @@ Cleanup may remove a temporary installation when other software no longer needs 
 
 ### software installwithoutcheckpoint (-iwc)
 
-Start requested builds from scratch. Dependencies can resume. Save new checkpoints and record explicit requests in the plan.
+Start requested builds fresh without saving a checkpoint for them.
 
 `ism software installwithoutcheckpoint [softwarename] ...`
 
@@ -480,7 +480,7 @@ Start requested builds from scratch. Dependencies can resume. Save new checkpoin
 ism software installwithoutcheckpoint Python
 ```
 
-Review the affected packages and versions before confirming.
+Dependencies keep their normal checkpoint settings. Use rebuild to allow a new checkpoint for installed software.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/InstallWithoutCheckpoint/InstallWithoutCheckpoint.cr) · [Glossary](#glossary)
 
@@ -508,7 +508,7 @@ Rebuild installed software without changing explicit requests.
 ism software rebuild Firefox
 ```
 
-Review the affected packages and versions before confirming.
+Start fresh. ISM may save a replacement checkpoint when compilationCheckpoints is true.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Rebuild/Rebuild.cr) · [Glossary](#glossary)
 

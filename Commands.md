@@ -4,7 +4,7 @@ Explore 198 commands and menus. Choose a section to see examples and shortcuts.
 
 [Glossary](#glossary)
 
-Grey text shows the syntax. Replace bracketed fields with your own values. Green shows one example. The shortcut replaces the final action. Run examples individually and check the disk before resolving a storage plan.
+Replace bracketed fields with your own values. Each command includes an example. The shortcut replaces the final action. Run examples individually and check the disk before resolving a storage plan.
 
 ## Versions
 
@@ -76,7 +76,7 @@ Search for software by its full or partial name.
 ism software search ssh
 ```
 
-Read the port and version in each title bar. The status at the right refers to the current target.
+The first line shows the query and match count. Each match lists its port, name and version. The status on the right refers to the current target.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Search/Search.cr) · [Glossary](#glossary)
 
@@ -87,10 +87,10 @@ Show versions, build options and local patches.
 `ism software [name] show`
 
 ```sh
-ism software Python show
+ism software Openssh show
 ```
 
-Search first. Use the full name and version when several entries match.
+The Versions section shows installed releases in green. Built with lists options for the installed release. Build options describes the selected recipe. Search first. Use the full name and version when several entries match.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Show/Show.cr) · [Glossary](#glossary)
 

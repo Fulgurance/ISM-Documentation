@@ -6,11 +6,13 @@ For recovery after an interrupted build, see [private workspaces](Architecture.m
 
 Begin with `ism version show`, `ism settings show` and `ism plan show`. These commands help you identify your installation, the selected destination and any pending work.
 
-| Guide | Read online | Download |
+| Guide | Read online | Offline HTML |
 | --- | --- | --- |
-| Browse all 198 commands and menus with examples | [Command reference](Commands.md) | [PDF](ISM-Commands.pdf) |
-| Write a port with the Installer.cr API | [Installer API](Installer-API.md) | [PDF](ISM-Installer-API.pdf) |
-| Follow the installation process and explore design decisions | [How ISM works](Architecture.md) | [PDF](ISM-Architecture.pdf) |
+| Browse all 198 commands and menus with examples | [Command reference](Commands.md) | [Download](https://github.com/Fulgurance/ISM-Documentation/raw/refs/heads/master/ISM-Commands.html) |
+| Write a port with the Installer.cr API | [Installer API](Installer-API.md) | [Download](https://github.com/Fulgurance/ISM-Documentation/raw/refs/heads/master/ISM-Installer-API.html) |
+| Follow the installation process and explore design decisions | [How ISM works](Architecture.md) | [Download](https://github.com/Fulgurance/ISM-Documentation/raw/refs/heads/master/ISM-Architecture.html) |
+
+Open any of the three HTML files directly in a browser. Keep them together to switch manuals offline. Press / to search, use the arrow keys to browse and export any notes before closing. External source links need an internet connection.
 
 The examples are independent. Some require particular ports, an installed release or a configured target. Check the selected disk before resolving any storage changes.
 

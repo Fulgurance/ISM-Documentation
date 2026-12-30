@@ -4,7 +4,7 @@ Follow a request from the host to the installed files. Select a chapter to begin
 
 [Glossary](#glossary)
 
-The first frame shows a command and its purpose. The second explains the design. The last highlights checks and limitations. Blue links open definitions, related chapters or the implementation.
+Each chapter gives an example, explains the design and describes what to check. Follow the links to definitions and source code.
 
 ## Getting started
 
@@ -34,7 +34,7 @@ ism software search ssh
 
 **How to use it**
 
-Each result has its own frame. Read the port, name and version on the left and the installation status on the right. Two Sshd matches can describe a group and an account. Try ism software Openssh show to inspect the available releases.
+Search shows the query and match count. Read the port, name and version on the left and the installation status on the right. On narrow terminals the status can move to a separate line. Two Sshd matches can describe a group and an account. Try ism software Openssh show to inspect the available releases.
 
 **Why ISM does this**
 

@@ -198,7 +198,7 @@ Run this in the trusted ISM source directory. It builds ./ism locally. Install i
 
 **Why ISM does this**
 
-CompileISM builds four release programs and checks PIE, full RELRO and stack permissions. It compiles their names, lengths and SHA-512 values into ISM and appends the programs. Independent processes preserve the existing isolation boundaries.
+CompileISM builds five release programs and checks PIE, full RELRO and stack permissions. It compiles their names, lengths and SHA-512 values into ISM and appends the programs. Independent processes preserve the existing isolation boundaries.
 
 **What to check**
 
@@ -214,17 +214,17 @@ ism software Python showbuildenvironment
 
 **How to use it**
 
-ISM prepares embedded workers for file transfer, inventory and checkpoints, ELF inspection and FUSE. Each installer still compiles on demand with ordinary optimisation. The task uses CoreLibraries.cr and the worker table from ISM.
+CompileISM embeds the installation runtime alongside transfer, inventory, ELF and FUSE workers. A private socket carries a bounded binary plan. Only recipes still compile on demand. The trusted coordinator keeps saved privileges for protected operations.
 
 **Why ISM does this**
 
-ISM verifies protected worker copies before launch. The task can reuse compiler hashes from this operation only with matching SHA-512 fs-verity measurements. It rehashes ordinary files and stops on identity changes. Sealed memory avoids repeated writes at a cost in RAM.
+ISM reuses analysed permissions, checks cached installers early and verifies signatures at every phase. It publishes each completed executable and signature together. A runtime failure stops descendants. Committed entries and valid checkpoints survive interruption.
 
 **What to check**
 
-If executable memory files are unsupported or prohibited by kernel policy, an executable /var/tmp with fs-verity can provide protected storage at extra I/O cost. Verification failures stop execution. Payloads add 4.7 MiB on this host. Worker changes invalidate installer and checkpoint identities.
+With both isolation controls and 11 exclusive IDs per range, ISM can prepare two installers ahead. It reserves one core and estimates 2 GiB per compiler after system and current work reserves. Limited resources reduce concurrency. Package installation stays sequential.
 
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/FileWorker/FileWorker.cr) · [Glossary](#glossary)
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/InstallationRuntime/InstallationRuntime.cr) · [Glossary](#glossary)
 
 ## Verified build inputs
 

@@ -452,7 +452,7 @@ Install software and retain explicit requests in the plan.
 ism software install Python
 ```
 
-Review the affected packages and versions before confirming.
+ISM can prepare two installers ahead. It installs packages in order and checks cached installers again at launch.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Install/Install.cr) · [Glossary](#glossary)
 

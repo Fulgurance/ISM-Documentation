@@ -1,6 +1,6 @@
 # Command reference
 
-Explore 199 commands and menus. Choose a section to see examples and shortcuts.
+Explore 198 commands and menus. Choose a section to see examples and shortcuts.
 
 [Glossary](#glossary)
 
@@ -73,10 +73,10 @@ Search for software by its full or partial name.
 `ism software search [softwarename]`
 
 ```sh
-ism software search python
+ism software search ssh
 ```
 
-Search first. Use the full name and version when several entries match.
+Read the port and version in each title bar. The status at the right refers to the current target.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/Search/Search.cr) · [Glossary](#glossary)
 
@@ -2711,26 +2711,12 @@ Development tools for ISM.
 `ism tools`
 
 ```sh
-ism tools compiledependencygraphs Gcc
+ism tools
 ```
 
-Use this when maintaining a port. Check the generated graph after changing requirements.
+Explore tools for detecting, testing and generating compilation policies. Catalogue updates are automatic.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/Tools.cr) · [Glossary](#glossary)
-
-### tools compiledependencygraphs (-cd)
-
-Generate an optional dependency graph for a software version or local recipe directory. The optional output is an existing directory or a file path. By default, use the current directory for a name or the recipe directory for a local path.
-
-`ism tools compiledependencygraphs [software or directory] [optional output]`
-
-```sh
-ism tools compiledependencygraphs Gcc
-```
-
-Use this when maintaining a port. Check the generated graph after changing requirements.
-
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Tools/CompileDependencyGraphs/CompileDependencyGraphs.cr) · [Glossary](#glossary)
 
 ## System calls
 

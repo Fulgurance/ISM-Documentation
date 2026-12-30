@@ -29,22 +29,22 @@ If you expected a new system under /mnt/ism and see / instead, stop. Select the 
 ## Finding software
 
 ```sh
-ism software search python
+ism software search ssh
 ```
 
 **How to use it**
 
-A port is a collection of recipes. Open a repository you trust, synchronise it and search for a name. Inspect a match with ism software Python show.
+Each result has its own frame. Read the port, name and version on the left and the installation status on the right. Two Sshd matches can describe a group and an account. Try ism software Openssh show to inspect the available releases.
 
 **Why ISM does this**
 
-Keeping the catalogue on the host lets the administrator explore software while a new destination is still empty. The target supplies the installed state.
+ISM keeps one local binary catalogue per target. Port changes refresh affected declarations. ISM hashes the live inputs and signs the catalogue with a dedicated Ed25519 key. It calculates versions from current options and policy. Complex declarations still use the parser.
 
 **What to check**
 
-An available version may have no installed files. Check the selected target and the open ports before assuming a search failure means the package was removed.
+ISM checks the signature before decoding. Sealed memory prevents writes to the mapped copy. Private memory costs a full copy and lacks kernel seals. Only recognised missing support allows that fallback. A failed check stops the request. A changed plan needs a new review.
 
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Port/Port.cr) · [Glossary](#glossary)
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/CatalogueData/CatalogueData.cr) · [Glossary](#glossary)
 
 ## Requests and settings
 

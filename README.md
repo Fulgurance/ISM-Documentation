@@ -8,7 +8,7 @@ Begin with `ism version show`, `ism settings show` and `ism plan show`. These co
 
 | Guide | Read online | Download |
 | --- | --- | --- |
-| Browse all 199 commands and menus with examples | [Command reference](Commands.md) | [PDF](ISM-Commands.pdf) |
+| Browse all 198 commands and menus with examples | [Command reference](Commands.md) | [PDF](ISM-Commands.pdf) |
 | Write a port with the Installer.cr API | [Installer API](Installer-API.md) | [PDF](ISM-Installer-API.pdf) |
 | Follow the installation process and explore design decisions | [How ISM works](Architecture.md) | [PDF](ISM-Architecture.pdf) |
 

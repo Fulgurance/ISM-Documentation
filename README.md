@@ -1,5 +1,7 @@
 # ISM documentation
 
+To build from source, run `crystal run CompileISM.cr` at the ISM checkout root. See [worker preparation](Architecture.md#workers-and-checkpoints) before installing the executable and matching sources.
+
 Begin with `ism version show`, `ism settings show` and `ism plan show`. These commands help you identify your installation, the selected destination and any pending work.
 
 | Guide | Read online | Download |

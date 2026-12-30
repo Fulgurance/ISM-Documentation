@@ -46,7 +46,7 @@ Switch to a Git revision and rebuild ism.
 ism version switch master
 ```
 
-Switching branches changes the active version. Save your work first.
+Save your work first. This command builds Main.cr alone. Use CompileISM.cr for embedded workers.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Version/Switch/Switch.cr) · [Glossary](#glossary)
 

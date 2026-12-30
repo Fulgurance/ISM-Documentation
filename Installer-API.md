@@ -49,7 +49,7 @@ end
 
 ### Follow the two calls
 
-super runs the inherited step. Configure is a local tool declared by this port. The prefix directs output into the staged path. The install target runs in the same writable copy. ISM reviews those files before publication. Leave failures to the phase handler.
+super runs the inherited step. Configure is a local tool declared by this port. The prefix directs output into the staged path. The install target runs in the same writable copy. ISM reviews those files before publication. File transfers use a separate worker embedded by CompileISM.cr. Leave failures to ISM.
 
 ### Read a method card
 

@@ -189,22 +189,22 @@ An additional installed version does not automatically need a first pass. Check 
 ## Task generation
 
 ```sh
-ism version show
+crystal run CompileISM.cr
 ```
 
 **How to use it**
 
-Main.cr loads MainLibraries.cr. That file loads the Crystal parser and console extension, then CoreLibraries.cr and the CLI handlers. The installation task requires CoreLibraries.cr directly.
+Run this in the trusted ISM source directory. It builds ./ism locally. Install it separately with matching sources. The unchanged version switch still builds Main.cr alone and cannot package workers.
 
 **Why ISM does this**
 
-An explicit import boundary removes the dependency on a comment inside a combined list. The task fingerprint includes the core import lines and the contents of local imports.
+CompileISM builds four release programs and checks PIE, full RELRO and stack permissions. It compiles their names, lengths and SHA-512 values into ISM and appends the programs. Independent processes preserve the existing isolation boundaries.
 
 **What to check**
 
-Install the matching Crystal sources with the executable. A missing core file prevents task generation. An edit confined to CLI imports no longer changes the core contribution to the fingerprint.
+Keep ~/.ism-worker-key private. A keyed SHA-512 tag authenticates cached worker inputs and bytes. Investigate mismatches. Use ISM_CLEAN=1 crystal run CompileISM.cr after library changes. Never strip the result. The builder and system toolchain remain trusted.
 
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/InstallationTask.cr) · [Glossary](#glossary)
+[Source](https://github.com/Fulgurance/ISM/blob/master/CompileISM.cr) · [Glossary](#glossary)
 
 ## Workers and checkpoints
 
@@ -214,15 +214,15 @@ ism software Python showbuildenvironment
 
 **How to use it**
 
-Each recipe phase starts in a new process. For a file copy, ISM opens both ends and starts a small Crystal helper for that file. It can read, write and exit. Four transfers can run at once.
+ISM prepares embedded workers for file transfer, inventory and checkpoints, ELF inspection and FUSE. Each installer still compiles on demand with ordinary optimisation. The task uses CoreLibraries.cr and the worker table from ISM.
 
 **Why ISM does this**
 
-Keeping the helper small limits what it can do if a transfer fails. The manager hashes the result before replacing the destination. Earlier phases can still leave files behind.
+ISM verifies each protected copy before use and reopens its descriptor for each launch. Sealed memory avoids repeated disk writes. For 300 local 4 KiB transfers, median time was 270 ms embedded and 266 ms standalone over five runs. This tests warm launches only.
 
 **What to check**
 
-Build Runtime.cr with --prelude=empty. Install the executable as /usr/lib/ism/ism-file-worker, owned by root with mode 0755. Its contents contribute to checkpoint validation.
+If executable memory files are unsupported or prohibited by kernel policy, an executable /var/tmp with fs-verity can provide protected storage at extra I/O cost. Verification failures stop execution. Payloads add 4.7 MiB on this host. Worker changes invalidate installer and checkpoint identities.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/FileWorker/FileWorker.cr) · [Glossary](#glossary)
 
@@ -514,7 +514,7 @@ ism security host dependencyintegrity setImplementation authenticatedfuse
 
 **How to use it**
 
-Install the matching worker as described in the README. Allow five subordinate IDs. Set filesystem isolation to Required, dependency integrity to Automatic and its fallback to Reduced. Leave KernelDependencyVerification on Automatic. Required excludes this method.
+Compile ISM with CompileISM.cr. Allow five subordinate IDs. Set filesystem isolation to Required, dependency integrity to Automatic and its fallback to Reduced. Leave KernelDependencyVerification on Automatic. Required excludes this method.
 
 **Why ISM does this**
 
@@ -534,7 +534,7 @@ ism security host elfinspection setImplementation libelf
 
 **How to use it**
 
-Install the matching worker from the README. Reserve six exclusive subordinate user and group IDs for one inspection or nine for four. Use libelf.so.1 and libseccomp. Check the host before installing the target.
+Compile ISM with CompileISM.cr. Reserve six exclusive subordinate user and group IDs for one inspection or nine for four. Use libelf.so.1 and libseccomp. Check the host before installing the target.
 
 **Why ISM does this**
 

@@ -216,8 +216,24 @@ An additional installed version does not automatically need a first pass. Check 
 
 ## Task generation
 
+**Executable validation**
+
+ISM checks its own executable through /proc/self/exe before starting the command line. This catches build mistakes. It cannot prove that a replacement copy of ISM is trustworthy. Install the executable and matching sources from the same trusted build.
+
+Use GNU ld.bfd for ISM and its tasks. Provide 13 exclusive subordinate user IDs and 13 exclusive subordinate group IDs for ism in /etc/subuid and /etc/subgid. The compiler uses offset 11 and the validator uses offset 12. Check for overlapping allocations before extending a range. The validator requires setpriv, Bubblewrap, user and network namespaces and libseccomp.so.2.
+
+A bounded Crystal reader inspects x86-64 Little Endian ELF executables with a glibc or musl interpreter. It checks the entry point, load ranges, PIE flag, GNU RELRO coverage of the dynamic table, immediate binding and a non-executable stack. It rejects writable executable segments, text relocation flags, RPATH, RUNPATH and unsupported layouts. Limits include 512 MiB per executable, 128 program headers and 64 KiB of dynamic entries. Static executables are outside this profile.
+
+The same reader checks the initial validator directly to avoid asking a program to validate itself. ISM builds the validator locally before acquiring the publication lock for another task. Every other new task passes a protected descriptor to a separate validator with a dedicated identity, private namespaces, read-only libraries, a system call allowlist, a 512 MiB address space limit and a ten-second alarm. This replaces readelf output parsing for task publication. General dependency inspection retains Libelf and its optional Readelf cross-check.
+
+ISM compares the immutable copy with the compiler output digest before inspection and signs the validated content. A changed compiler, reference linker, build flags or source fingerprint changes the cache identity. A valid stale task can be regenerated. An invalid signature stops execution. During one build the installer stays pinned across Prepare, Configure, Build and PrepareInstallation. Each phase runs in its own process with a fresh descriptor. A later build checks the signed file again.
+
+Sealed memory consumes RAM while an installer is pinned. When executable memory files are unavailable, ISM can use a private fs-verity file on compatible executable storage in /var/tmp. This costs additional writes, storage and verification time. ISM stops if neither protection works. A digest mismatch never selects an alternative.
+
+A release build of the restricted Crystal validator checked eight E1.8.6 internal tasks (23,500,592 bytes) in 19.38 ms and five hardened installers (14,357,128 bytes) in 9.81 ms. The installers used GCC 15.2.0, LLVM 21.1.5, Qtbase 6.10.0, Bash 5.3 and Zlib 1.3.1 recipes. These are warm medians over 25 runs per group on an Intel Core i9-10980HK with Crystal 1.22.3 while a test VM was running. They include process startup and system call filtering. They exclude namespace setup, compilation, signing and installation. These measurements do not predict total build time.
+
 ```sh
-crystal build Main.cr --release --link-flags="-Wl,-z,relro,-z,now,-z,noexecstack -pie" -o ism
+crystal build Main.cr --release --link-flags="-fuse-ld=bfd -Wl,-z,relro,-z,now,-z,noexecstack -pie" -o ism
 ```
 
 **How to use it**
@@ -242,15 +258,15 @@ ism software Python showbuildenvironment
 
 **How to use it**
 
-A private socket carries a bounded plan to the locally built installation runtime. The supervisor handles protected operations. Separate tasks handle extraction, download, transfer, inventory, ELF inspection and FUSE.
+A private socket carries a bounded plan to the locally built installation runtime. The supervisor handles protected operations. Separate tasks handle extraction, download, transfer, inventory, kernel recovery, hardening checks, ELF inspection and FUSE.
 
 **Why ISM does this**
 
-ISM reuses analysed permissions, checks cached installers early and verifies signatures at every phase. It publishes each completed executable and signature together. A runtime failure stops descendants. Committed entries and valid checkpoints survive interruption.
+ISM reuses analysed permissions, checks cached installers early and checks the signature again before pinning an immutable installer for all phases. It publishes each completed executable and signature together. A runtime failure stops descendants. Committed entries and valid checkpoints survive interruption.
 
 **What to check**
 
-With both isolation controls and 11 exclusive IDs per range, ISM can prepare two installers ahead. It reserves one core and estimates 2 GiB per compiler after system and current work reserves. Limited resources reduce concurrency. Package installation stays sequential.
+With both isolation controls and 13 exclusive IDs per range, ISM can prepare two installers ahead. It reserves one core and estimates 2 GiB per compiler after system and current work reserves. Limited resources reduce concurrency. Package installation stays sequential.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Core/InstallationRuntime/InstallationRuntime.cr) · [Glossary](#glossary)
 
@@ -542,7 +558,7 @@ ism security host dependencyintegrity setImplementation authenticatedfuse
 
 **How to use it**
 
-Reserve 12 exclusive subordinate IDs per range. Set filesystem isolation to Required, dependency integrity to Automatic and its fallback to Reduced. Leave KernelDependencyVerification on Automatic. Required excludes this method.
+Reserve 13 exclusive subordinate IDs per range. Set filesystem isolation to Required, dependency integrity to Automatic and its fallback to Reduced. Leave KernelDependencyVerification on Automatic. Required excludes this method.
 
 **Why ISM does this**
 
@@ -562,7 +578,7 @@ ism security host elfinspection setImplementation libelf
 
 **How to use it**
 
-Reserve 12 exclusive subordinate user and group IDs for internal tasks. Use libelf.so.1 and libseccomp. Check the host before installing the target.
+Reserve 13 exclusive subordinate user and group IDs for internal tasks. Use libelf.so.1 and libseccomp. Check the host before installing the target.
 
 **Why ISM does this**
 

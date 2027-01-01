@@ -446,6 +446,12 @@ Review the affected packages and versions before confirming.
 
 Install software and retain explicit requests in the plan.
 
+**If installer validation stops**
+
+Use GNU ld.bfd for ISM and its tasks. Provide 13 exclusive subordinate user IDs and 13 exclusive subordinate group IDs for ism in /etc/subuid and /etc/subgid. The compiler uses offset 11 and the validator uses offset 12. Check for overlapping allocations before extending a range. The validator requires setpriv, Bubblewrap, user and network namespaces and libseccomp.so.2.
+
+For example, an installer linked with a temporary library search path fails validation before signing. Rebuild ISM with the documented flags, check the host prerequisites and install the matching sources under /usr/lib/ism. Investigate signature failures before retrying. Changing the software linker cannot disable these checks.
+
 `ism software install [softwarename] ...`
 
 ```sh

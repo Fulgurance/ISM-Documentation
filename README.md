@@ -1,6 +1,6 @@
 # ISM documentation
 
-To build from source, run `crystal build Main.cr --release --link-flags="-Wl,-z,relro,-z,now,-z,noexecstack -pie" -o ism` at the ISM checkout root. See [worker preparation](Architecture.md#workers-and-checkpoints) before installing the executable and matching sources.
+To build from source, run `crystal build Main.cr --release --link-flags="-fuse-ld=bfd -Wl,-z,relro,-z,now,-z,noexecstack -pie" -o ism` at the ISM checkout root. See [worker preparation](Architecture.md#workers-and-checkpoints) before installing the executable and matching sources.
 
 For recovery after an interrupted build, see [private workspaces](Architecture.md#private-workspaces) and [checkpoint controls](Commands.md#software-installwithoutcheckpoint-iwc).
 

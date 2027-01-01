@@ -26,6 +26,8 @@
 
 ## Your first Installer.cr
 
+Leave terminal formatting to ISM. For example, pass compiler flags as plain arguments. ISM highlights flags in settings and formats the software name, installation stage and any failure. Keep colour escape sequences out of recipe values.
+
 ```crystal
 class Target < ISM::Software
 

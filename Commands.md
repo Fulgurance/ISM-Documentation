@@ -320,6 +320,8 @@ Check the exact release. Different versions can have different security records.
 
 ### software showsecuritymap (-ssm)
 
+Read the user before the colon and the group after it. For example, root:ism assigns ownership to root and the ism group. The paths below each descriptor share its rules.
+
 Display the security map for a software name or version.
 
 `ism software [softwarename] showsecuritymap`
@@ -349,6 +351,8 @@ Review the current value and its history before editing a service setting.
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Software/ShowConfiguration/ShowConfiguration.cr) · [Glossary](#glossary)
 
 ### software searchconfiguration (-sec)
+
+For example, a search for MaxAuthTries in sshd_config shows global settings before the first Match block. A value inside Match User alice belongs to that block and falls outside this search.
 
 Find configuration by software, file, keyword or description.
 
@@ -627,6 +631,8 @@ Check pending storage and software changes together before confirming.
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Plan/Show/Show.cr) · [Glossary](#glossary)
 
 ### plan resolve (-r)
+
+Review each affected version separately. For example, the same advisory may have different fixes for two Python releases. Accepting the warning covers this plan only. Check the continuous list and totals before confirming installation.
 
 Apply the selected configuration.
 
@@ -1008,6 +1014,8 @@ Use a trusted repository. Synchronise it before searching for new releases.
 
 ### port open (-o)
 
+In help examples the URL is a single command argument. In settings, the same address is displayed as a URL.
+
 Register a remote port by URL or a local port by directory.
 
 `ism port open [url or path]`
@@ -1137,6 +1145,8 @@ Required stops if unavailable. Automatic follows fallback rules. Disabled skips 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/SetState/SetState.cr) · [Glossary](#glossary)
 
 ### security host setfallback (-sf)
+
+Compare Current and Requested. For example, Inherit removes an individual exception so the protection follows the default fallback.
 
 Set the default or an individual fallback. Use Inherit to clear an exception.
 
@@ -1363,6 +1373,8 @@ Restores Equivalent and clears all fallback exceptions in this scope, including 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/ResetFallback/ResetFallback.cr) · [Glossary](#glossary)
 
 ### security target setimplementation (-si)
+
+Check the protection name above the table. Changing Strace to Automatic asks ISM to choose the implementation again. The host policy still governs the current installation.
 
 Select an implementation or restore Automatic.
 
@@ -1721,6 +1733,8 @@ Confirm the target path before applying any changes.
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Settings.cr) · [Glossary](#glossary)
 
 ### settings show (-s)
+
+Read the host paths first. Each shared setting appears once with Host and Target values side by side. When the target is the host, there is only one value column. For example, the target can use four build jobs while the host uses automatic selection.
 
 Display current settings for the host and target.
 

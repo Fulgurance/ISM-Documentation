@@ -48,6 +48,8 @@ ISM checks the signature before decoding. Sealed memory prevents writes to the m
 
 ## Requests and settings
 
+ISM chooses colours by context. For example, a path in a command example uses the argument colour. A settings path is purple and a security descriptor path is white. Implementation names are rose, compiler flags are orange and missing values are grey. Field names, spacing and column headings preserve the meaning without colour.
+
 ```sh
 ism settings target setbuildjobs 4
 ```
@@ -107,6 +109,8 @@ An unavailable default can stay unset until its provider arrives. Inspect the pe
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Component/SetupAll/SetupAll.cr) · [Glossary](#glossary)
 
 ## Planning changes
+
+Each security change identifies the protection separately from its setting. For example, a request to return from Strace to Automatic restores selection. The table compares the current and requested values before confirmation. Rendering a change does not apply it.
 
 ```sh
 ism plan show

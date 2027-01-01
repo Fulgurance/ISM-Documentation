@@ -1557,6 +1557,12 @@ result = mainKernelName
 
 Read the primary kernel version.
 
+**Kernel source providers**
+
+In a kernel source provider, add embedConfig: true below name: Kernel in COMPONENTS to request embedding when ISM creates a fresh configuration. Use false or omit the field to leave the initial Kconfig choice alone. The field does not require CONFIG_IKCONFIG_PROC or override a saved configuration. Keep localVersion for a distinct release, for example -selinux. Leave boot files and module inventory publication to ISM.
+
+Use ism kernel search CONFIG_IKCONFIG to check embedding. The supplied providers request CONFIG_IKCONFIG=y for fresh defaults. Use ism kernel disable CONFIG_IKCONFIG to opt out or ism kernel enable CONFIG_IKCONFIG to enable it. Choose the built-in mode when prompted. Existing configurations keep their choice. CONFIG_IKCONFIG_PROC controls access through /proc/config.gz separately.
+
 ```crystal
 result = mainKernelVersion
 ```

@@ -910,6 +910,14 @@ Check which provider satisfies a selected implementation.
 
 Manage the selected kernel configuration.
 
+**Recover a kernel configuration**
+
+Use ism kernel search CONFIG_IKCONFIG to check embedding. The supplied providers request CONFIG_IKCONFIG=y for fresh defaults. Use ism kernel disable CONFIG_IKCONFIG to opt out or ism kernel enable CONFIG_IKCONFIG to enable it. Choose the built-in mode when prompted. Existing configurations keep their choice. CONFIG_IKCONFIG_PROC controls access through /proc/config.gz separately.
+
+ISM keeps `/boot/config-<release>` as the configuration used to build that release. For example, enabling Btrfs in the working .config prepares a future build. The change takes effect when you install and boot the rebuilt kernel. If the working file is missing, ISM can seed a new candidate from the authenticated installation. Pending edits still use the source tree.
+
+Existing kernels without a signed ISM record require manual review. Keep their boot entries and install a trusted kernel under a distinct release before relying on recovery. ISM does not automatically trust an old installation.
+
 `ism kernel [command]`
 
 ```sh

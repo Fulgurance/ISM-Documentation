@@ -68,6 +68,26 @@ Build jobs default to automatic. At each phase ISM checks CPU affinity, quota an
 
 ## System choices
 
+**Kernel publication and recovery**
+
+ISM keeps `/boot/config-<release>` as the configuration used to build that release. For example, enabling Btrfs in the working .config prepares a future build. The change takes effect when you install and boot the rebuilt kernel. If the working file is missing, ISM can seed a new candidate from the authenticated installation. Pending edits still use the source tree.
+
+At publication ISM compares the staged modules with the installed tree and checks the copied boot files. It signs the provider, release, a new installation identifier, SHA-512 digests of the image, configuration and System.map, and the module inventory with the installation key. During bootstrap handoff ISM verifies the records and signs them with the destination identity.
+
+Before using installed settings, ISM verifies the record and checks the boot files and module tree. If the saved configuration is missing, ISM checks the open image again and passes the same descriptor to an isolated reader. A kernel without embedded settings can use /proc/config.gz only on the running root with the matching release. Every recovered configuration must match the signed digest and pass syntax checks.
+
+The managing host needs Bubblewrap, libseccomp.so.2, zlib, libzstd.so.1, liblzma.so.5 and libbz2.so.1. The local Crystal task streams x86 bzImage payloads compressed with Zstandard, Gzip, XZ, LZMA or Bzip2 and can scan uncompressed ELF data. Legacy LZ4 and the kernel LZOP profile with Adler-32 require liblz4.so.1 and liblzo2.so.2 respectively. Unsupported formats stop extraction. Keep the authenticated configuration for these systems.
+
+The task uses a private mount and network namespace, a system call filter, a 512 MiB address space limit and a ten-second alarm. The image limit is 128 MiB, decoded payload limit 256 MiB and configuration limit 4 MiB. It reads the complete payload before releasing output so a second configuration or late corruption cannot go unnoticed. The decoder retains history in memory and creates no temporary image.
+
+A changed module, a corrupt stream or a signature mismatch stops recovery. For example, after adding an external driver, review the changed module tree before rebuilding. ISM refuses to sign stale files left by a previous build. Keep a bootable recovery option. This check runs during ISM operations and cannot enforce signatures at module load time or roll back an interrupted publication.
+
+Existing kernels without a signed ISM record require manual review. Keep their boot entries and install a trusted kernel under a distinct release before relying on recovery. ISM does not automatically trust an old installation.
+
+On Linux 7.4.0-5.cachyos1.fc45.x86_64, the release reader extracted a 301,084-byte configuration from a 17,794,048-byte Zstandard image in 177.6 ms with 74.5 MiB peak RSS. The restricted full-buffer prototype took 215.0 ms and 93.0 MiB. These are medians from 12 alternating runs per reader during other compilation work. They include process startup and filtering, and exclude Bubblewrap, task compilation and installation verification.
+
+A separate warm-cache test of the four-thread inventory worker covered 6,652 regular files (193,722,746 bytes) in the same kernel’s module directory. The median of five runs was 146.9 ms. This measures inventory creation alone, excluding signing, namespace setup and kernel compilation.
+
 ```sh
 ism component Language setDefault English/UK
 ```

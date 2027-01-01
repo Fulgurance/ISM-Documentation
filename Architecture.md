@@ -134,17 +134,25 @@ ism security show sourceauthentication
 
 **How to use it**
 
-ISM downloads Sources.inf and Additions.inf over HTTPS and verifies Sources.sig and Additions.sig with the accepted Ed25519 key. Only the two catalogues need signatures.
+ISM verifies Mirror.bin at the HTTPS server root with Mirror.sig and the accepted Ed25519 key. A single signed generation covers sources and additions. Mirror.inf is a private inspection copy. It is never read by ISM.
 
 **Why ISM does this**
 
-Each signed entry identifies the file, owner, size and SHA-512 digest. A digest must have one size across both catalogues. ISM rejects conflicts before recording a generation and checks the bytes before use.
+Each record binds a filename, software identity or standalone marker, stored size and SHA-512. Every .tar.xz record also declares XZ compression, entry count, explicit and implicit directory counts, extracted bytes, largest file, maximum depth and counts of symbolic and hard links. Conflicting records stop preparation.
 
 **What to check**
 
-Publish both catalogues together. Sources.inf records the digest of Additions.inf. Increase the generation at renewal and sign again before 90 days. Verify the public key independently on first use.
+Publish the two root files and changed payloads together. Increment the generation and renew before the 90-day expiry. Check the public key independently on first use. A lower generation or different bytes at the same generation stop installation.
 
-[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Mirror/catalogue.py) · [Glossary](#glossary)
+For example, a Bash build after GCC may reuse the root catalogue when the server confirms its ETag over HTTPS. ISM still fetches the signature, authenticates the bytes and applies generation and freshness checks. Without a usable ETag it requests the full catalogue. An invalid signature stops preparation.
+
+Install libarchive.so.13, liblzma.so.5 with the multithreaded decoder (XZ 5.4 or newer) and a C.UTF-8 locale on the managing host. ISM compiles an independent Crystal task on demand. It receives an open cache file, switches to a private root and network namespace, drops privileges, verifies SHA-512 and checks the stream again while extracting. Missing isolation stops the task.
+
+The task reads XZ through Liblzma and tar through Libarchive. It rejects duplicate paths, traversal, privileged metadata, special devices and absolute or escaping links. It creates regular files exclusively and defers links. The openat2 fallback uses exclusive no-follow opens inside the private root only on kernels without that call. Sparse holes count toward logical size. The measured inventory must match before the tree is handed to the installer.
+
+Two archives from one package can unpack together. They share up to six decoder threads. Each decoder has a 256 MiB limit, separate from file inventories and other process memory. The space check counts logical bytes. Filesystem overhead and available inodes can still prevent extraction. The cost of checking both the input and the stream buys detection of changes during decoding.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Mirror/Catalogue.cr) · [Glossary](#glossary)
 
 ## Ordering builds
 
@@ -189,22 +197,22 @@ An additional installed version does not automatically need a first pass. Check 
 ## Task generation
 
 ```sh
-crystal run CompileISM.cr
+crystal build Main.cr --release --link-flags="-Wl,-z,relro,-z,now,-z,noexecstack -pie" -o ism
 ```
 
 **How to use it**
 
-Run this in the trusted ISM source directory. It builds ./ism locally. Install it separately with matching sources. The unchanged version switch still builds Main.cr alone and cannot package workers.
+Build from a trusted checkout as an ordinary user. Install the executable and matching source tree separately.
 
 **Why ISM does this**
 
-CompileISM builds five release programs and checks PIE, full RELRO and stack permissions. It compiles their names, lengths and SHA-512 values into ISM and appends the programs. Independent processes preserve the existing isolation boundaries.
+Install libarchive.so.13, liblzma.so.5 with the multithreaded decoder (XZ 5.4 or newer) and a C.UTF-8 locale on the managing host. ISM compiles an independent Crystal task on demand. It receives an open cache file, switches to a private root and network namespace, drops privileges, verifies SHA-512 and checks the stream again while extracting. Missing isolation stops the task.
 
 **What to check**
 
-Keep ~/.ism-worker-key private. A keyed SHA-512 tag authenticates cached worker inputs and bytes. Investigate mismatches. Use ISM_CLEAN=1 crystal run CompileISM.cr after library changes. Never strip the result. The builder and system toolchain remain trusted.
+Install CoreLibraries.cr and the matching ISM, Exception, LibC and LibCrypto directories under /usr/lib/ism. Keep them root-owned. Check PIE, full RELRO and non-executable stack permissions.
 
-[Source](https://github.com/Fulgurance/ISM/blob/master/CompileISM.cr) · [Glossary](#glossary)
+[Source](https://github.com/Fulgurance/ISM/blob/master/Main.cr) · [Glossary](#glossary)
 
 ## Workers and checkpoints
 
@@ -214,7 +222,7 @@ ism software Python showbuildenvironment
 
 **How to use it**
 
-CompileISM embeds the installation runtime alongside transfer, inventory, ELF and FUSE workers. A private socket carries a bounded binary plan. Only recipes still compile on demand. The trusted coordinator keeps saved privileges for protected operations.
+A private socket carries a bounded plan to the locally built installation runtime. The supervisor handles protected operations. Separate tasks handle extraction, download, transfer, inventory, ELF inspection and FUSE.
 
 **Why ISM does this**
 
@@ -514,7 +522,7 @@ ism security host dependencyintegrity setImplementation authenticatedfuse
 
 **How to use it**
 
-Compile ISM with CompileISM.cr. Allow five subordinate IDs. Set filesystem isolation to Required, dependency integrity to Automatic and its fallback to Reduced. Leave KernelDependencyVerification on Automatic. Required excludes this method.
+Reserve 12 exclusive subordinate IDs per range. Set filesystem isolation to Required, dependency integrity to Automatic and its fallback to Reduced. Leave KernelDependencyVerification on Automatic. Required excludes this method.
 
 **Why ISM does this**
 
@@ -534,7 +542,7 @@ ism security host elfinspection setImplementation libelf
 
 **How to use it**
 
-Compile ISM with CompileISM.cr. Reserve six exclusive subordinate user and group IDs for one inspection or nine for four. Use libelf.so.1 and libseccomp. Check the host before installing the target.
+Reserve 12 exclusive subordinate user and group IDs for internal tasks. Use libelf.so.1 and libseccomp. Check the host before installing the target.
 
 **Why ISM does this**
 

@@ -388,7 +388,7 @@ requestConfigurationRemoval(path: "/etc/app.conf", keyword: "MODE")
 
 `additionalSource(*, file : String)` → `String`
 
-Locate a declared addition by exact archive name.
+Declare each extra input under ADDITIONALSOURCES. For example, use file: Gmp-6.3.0.tar.xz and extract: true in the same record. Call additionalSource(file: "Gmp-6.3.0.tar.xz") for its prepared directory. A plain patch remains a file. ISM handles main source extraction and validates all signed limits. Do not invoke tar or rely on a workspace copy of Sources.tar.xz.
 
 ```crystal
 result = additionalSource(file: "Gmp-6.3.0.tar.xz")

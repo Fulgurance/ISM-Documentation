@@ -46,7 +46,7 @@ Switch to a Git revision and rebuild ism.
 ism version switch master
 ```
 
-Save your work first. This command builds Main.cr alone. Use CompileISM.cr for embedded workers.
+Save your work first. This command builds Main.cr alone.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Version/Switch/Switch.cr) · [Glossary](#glossary)
 
@@ -625,6 +625,8 @@ ism plan resolve
 ```
 
 This can apply destructive disk changes. Confirm the disk identity and backups first.
+
+ISM verifies Mirror.bin at the HTTPS server root with Mirror.sig and the accepted Ed25519 key. A single signed generation covers sources and additions. Mirror.inf is a private inspection copy. It is never read by ISM. For example, a Bash build after GCC may reuse the root catalogue when the server confirms its ETag over HTTPS. ISM still fetches the signature, authenticates the bytes and applies generation and freshness checks. Without a usable ETag it requests the full catalogue. An invalid signature stops preparation.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Plan/Resolve/Resolve.cr) · [Glossary](#glossary)
 

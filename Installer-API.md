@@ -57,6 +57,12 @@ An asterisk introduces named arguments. An equals sign in a signature gives the 
 
 ## Build requirements
 
+**Files shared between phases**
+
+An offline installation uses a private mount namespace on a dedicated thread. Once the chroot is ready, Prepare, Configure, Build and PrepareInstallation each get a fresh view of /run, /tmp, /dev/shm and /dev/pts. ISM keeps the parent device, proc and sys mounts within the transaction. Mount isolation alone does not isolate the underlying devices. The existing build isolation policy still applies.
+
+For example, a marker in /run from Configure is unavailable to Build. Keep generated files needed by a later phase in the build directory. Installer processes get a private /run through Bubblewrap. No extra installer declaration or service is required.
+
 **Installer executable protections**
 
 GCC’s Installer.cr is compiled with ordinary Crystal optimisation and mandatory PIE, RELRO, immediate binding and non-executable stack flags. ISM uses GNU ld.bfd for this helper even when the package itself uses Mold. BUILDREQUIREMENTS controls package compilation. Providers do not need to add these flags to installer recipes.

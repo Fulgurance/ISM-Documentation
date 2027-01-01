@@ -128,6 +128,22 @@ If storage changes would erase data, confirm the device independently and back u
 
 ## Storage and recovery
 
+**Storage verification and isolation**
+
+For storage inspection on the managing host, provide Libblkid 2.41 or newer in the 2.x series, libseccomp.so.2, setpriv, Bubblewrap and 14 exclusive subordinate IDs for ism in both /etc/subuid and /etc/subgid. Check for overlaps before extending a range. The volume probe uses offset 13. ISM compiles it locally on first use. Keep lsblk for device discovery.
+
+Automatic mounts require private mount namespaces, the Linux descriptor-based mount API and unique statx mount IDs. Use a host with these features enabled and permission to create namespaces. ISM tests a private temporary mount and opens the requested filesystem contexts before writing a partition table. If these checks fail, correct the host setup and retry. ISM never retries through the mount command.
+
+The host opens the block device read-only and passes its descriptor to an authenticated Crystal task. The task uses Libblkid safe probing with a system call filter, a 512 MiB address-space ceiling and a ten-second alarm. ISM compares the filesystem type and UUID with the plan and checks the declared size of Ext4, FAT and Btrfs against the kernel capacity. A filesystem may be smaller than its device. These checks establish consistency, not the authenticity or safety of disk contents.
+
+ISM reads the current thread’s mountinfo and checks the mount namespace, unique mount ID, destination, flags and backing device. For Btrfs it compares the live filesystem ID with its single member in sysfs. Automatic reattachment supports plain Ext4, FAT and top-level single-device Btrfs partitions. ISM checks for duplicate UUIDs before and after confirmation. Cleanup runs in reverse order and retries busy mounts twice at 50 ms intervals. It never forces or lazily detaches a target. Avoid concurrent privileged mount changes because the final check and unmount are separate kernel operations.
+
+An offline installation uses a private mount namespace on a dedicated thread. Once the chroot is ready, Prepare, Configure, Build and PrepareInstallation each get a fresh view of /run, /tmp, /dev/shm and /dev/pts. ISM keeps the parent device, proc and sys mounts within the transaction. Mount isolation alone does not isolate the underlying devices. The existing build isolation policy still applies.
+
+A fresh namespace and temporary filesystems cost setup time and memory as files are written. The locally built probe uses disk space in the signed task cache. Direct kernel calls avoid launching mount, umount and findmnt. The restricted Libblkid task replaces the blkid command and keeps filesystem parsing outside the coordinator.
+
+In a Linux 7.3.10 QEMU guest with two virtual CPUs and 1 GiB of RAM, a C prototype ran 1,000 bind and unmount cycles in 221 ms with the descriptor API and 36.96 s with external commands. These are medians of three runs per method. The prototype excludes ISM ownership checks, disk probing, task compilation and installation. Emulation amplifies process startup costs. Separately, a non-release Crystal harness using the ISM mount code took a median 761 ms for 100 /dev bind and checked unmount cycles across nine runs in three guest boots (548–1,588 ms). These tests ran alongside host builds. They include ownership checks and use a different workload, so the timings cannot be compared directly with the prototype.
+
 ```sh
 ism storage show
 ```
@@ -220,7 +236,7 @@ An additional installed version does not automatically need a first pass. Check 
 
 ISM checks its own executable through /proc/self/exe before starting the command line. This catches build mistakes. It cannot prove that a replacement copy of ISM is trustworthy. Install the executable and matching sources from the same trusted build.
 
-Use GNU ld.bfd for ISM and its tasks. Provide 13 exclusive subordinate user IDs and 13 exclusive subordinate group IDs for ism in /etc/subuid and /etc/subgid. The compiler uses offset 11 and the validator uses offset 12. Check for overlapping allocations before extending a range. The validator requires setpriv, Bubblewrap, user and network namespaces and libseccomp.so.2.
+Use GNU ld.bfd for ISM and its tasks. Provide 14 exclusive subordinate user IDs and 14 exclusive subordinate group IDs for ism in /etc/subuid and /etc/subgid. The compiler uses offset 11 and the validator uses offset 12. Check for overlapping allocations before extending a range. The validator requires setpriv, Bubblewrap, user and network namespaces and libseccomp.so.2.
 
 A bounded Crystal reader inspects x86-64 Little Endian ELF executables with a glibc or musl interpreter. It checks the entry point, load ranges, PIE flag, GNU RELRO coverage of the dynamic table, immediate binding and a non-executable stack. It rejects writable executable segments, text relocation flags, RPATH, RUNPATH and unsupported layouts. Limits include 512 MiB per executable, 128 program headers and 64 KiB of dynamic entries. Static executables are outside this profile.
 
@@ -578,7 +594,7 @@ ism security host elfinspection setImplementation libelf
 
 **How to use it**
 
-Reserve 13 exclusive subordinate user and group IDs for internal tasks. Use libelf.so.1 and libseccomp. Check the host before installing the target.
+Reserve 14 exclusive subordinate user and group IDs for internal tasks including storage inspection. Use libelf.so.1 and libseccomp. Check the host before installing the target.
 
 **Why ISM does this**
 

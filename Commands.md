@@ -448,7 +448,7 @@ Install software and retain explicit requests in the plan.
 
 **If installer validation stops**
 
-Use GNU ld.bfd for ISM and its tasks. Provide 13 exclusive subordinate user IDs and 13 exclusive subordinate group IDs for ism in /etc/subuid and /etc/subgid. The compiler uses offset 11 and the validator uses offset 12. Check for overlapping allocations before extending a range. The validator requires setpriv, Bubblewrap, user and network namespaces and libseccomp.so.2.
+Use GNU ld.bfd for ISM and its tasks. Provide 14 exclusive subordinate user IDs and 14 exclusive subordinate group IDs for ism in /etc/subuid and /etc/subgid. The compiler uses offset 11 and the validator uses offset 12. Check for overlapping allocations before extending a range. The validator requires setpriv, Bubblewrap, user and network namespaces and libseccomp.so.2.
 
 For example, an installer linked with a temporary library search path fails validation before signing. Rebuild ISM with the documented flags, check the host prerequisites and install the matching sources under /usr/lib/ism. Investigate signature failures before retrying. Changing the software linker cannot disable these checks.
 
@@ -697,6 +697,14 @@ Check the model and capacity. Device names can change after reboot.
 ### storage plan (-p)
 
 Review, replace, remove or save a storage proposal.
+
+**Before applying a storage plan**
+
+For storage inspection on the managing host, provide Libblkid 2.41 or newer in the 2.x series, libseccomp.so.2, setpriv, Bubblewrap and 14 exclusive subordinate IDs for ism in both /etc/subuid and /etc/subgid. Check for overlaps before extending a range. The volume probe uses offset 13. ISM compiles it locally on first use. Keep lsblk for device discovery.
+
+Automatic mounts require private mount namespaces, the Linux descriptor-based mount API and unique statx mount IDs. Use a host with these features enabled and permission to create namespaces. ISM tests a private temporary mount and opens the requested filesystem contexts before writing a partition table. If these checks fail, correct the host setup and retry. ISM never retries through the mount command.
+
+For example, if another mount covers /mnt/ism/boot during cleanup, ISM refuses to unmount it. Check the disk and its children with ism storage show, close processes using the target and inspect the mount tree before retrying. A failed cleanup may leave volumes active. A rollback of mounts cannot undo formatting.
 
 `ism storage plan [device] [withMountPoint=path:filesystem:size] [options]`
 

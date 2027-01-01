@@ -634,6 +634,10 @@ Check pending storage and software changes together before confirming.
 
 ### plan resolve (-r)
 
+After interruption, use the same target path and recovery mount, inspect the disk with ism storage show and run ism plan resolve. ISM checks identities and asks before resuming. For example, a verified LUKS2 container is reopened with its disk passphrase. A power cut during formatting leaves uncertain evidence. Stop and investigate that disk. Never delete records to force a retry. Recovery cannot restore erased data.
+
+For a fresh live boot, retain the original TPM, select the same mount path and target, and use an independent recovery passphrase of at least 16 printable ASCII characters. Portable credentials require libsodium.so.26. The passphrase protects the recovery seed. Disk contents and recovery metadata are not encrypted by this option. Losing the host reference without TPM continuity requires independent investigation even with the correct passphrase.
+
 SIGINT, SIGTERM and SIGHUP request cancellation. ISM preserves the first signal and holds locks during cleanup. A verified checkpoint can be recorded before stopping. A busy step triggers a reminder after 30 seconds. If the machine loses power or ISM receives SIGKILL, cleanup may not run. Keep the journal and review the recovery decision with ism plan resolve.
 
 Review each affected version separately. For example, the same advisory may have different fixes for two Python releases. Accepting the warning covers this plan only. Check the continuous list and totals before confirming installation.
@@ -711,6 +715,10 @@ Check the model and capacity. Device names can change after reboot.
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Storage/Show/Show.cr) · [Glossary](#glossary)
 
 ### storage plan (-p)
+
+On a live system, mount an independent writable Ext4 or XFS partition at /mnt/recovery first. Run ism settings setrecoverypath /mnt/recovery. Use ism settings setrecoverypath Automatic to return to automatic selection. Confirm the path with ism settings show. The path is checked again at execution. An ordinary directory on the live root cannot substitute for a mounted recovery partition.
+
+StorageRecovery defaults to Automatic. Required needs a provisioned TPM. Without provisioning, Automatic stops unless you explicitly authorise a reduced fallback with ism security host StorageRecovery setFallback Reduced. This keeps signed records, but restoring the whole host can hide a rollback. A TPM error or an invalid signature always stops recovery. Enable Required with ism security host StorageRecovery setState Required.
 
 Press Ctrl+C once and wait for ISM to exit. For example, during partitioning ISM lets the current tool finish, checks the result where possible and stops before the next destructive step. Another Ctrl+C does not force a stop. If registration has started, ISM can finish it. Check the storage state before retrying. Cancellation cannot undo a disk write.
 
@@ -1138,6 +1146,10 @@ Host changes apply immediately. Use ism security show dependencypreverification 
 
 ### security host setstate (-s)
 
+StorageRecovery defaults to Automatic. Required needs a provisioned TPM. Without provisioning, Automatic stops unless you explicitly authorise a reduced fallback with ism security host StorageRecovery setFallback Reduced. This keeps signed records, but restoring the whole host can hide a rollback. A TPM error or an invalid signature always stops recovery. Enable Required with ism security host StorageRecovery setState Required.
+
+Only for a disposable installation where losing recovery is acceptable, use ism security host StorageRecovery setState Disabled. Confirm each destructive plan separately. The journal stays under /run/ism-storage. A signed reference on the host prevents blind retries if session data disappears. Set the state back to Automatic before the next installation.
+
 ProcessIsolation uses the existing security settings. Required needs a trusted, writable cgroup v2 hierarchy with cgroup.kill for supervised operations. Automatic can use child supervision alone when group support is unavailable and the fallback permits Reduced. ISM reports the reduction. Disabled keeps child adoption, targeted signalling and storage cancellation active.
 
 Set Required, Automatic or Disabled.
@@ -1153,6 +1165,8 @@ Required stops if unavailable. Automatic follows fallback rules. Disabled skips 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/SetState/SetState.cr) · [Glossary](#glossary)
 
 ### security host setfallback (-sf)
+
+StorageRecovery defaults to Automatic. Required needs a provisioned TPM. Without provisioning, Automatic stops unless you explicitly authorise a reduced fallback with ism security host StorageRecovery setFallback Reduced. This keeps signed records, but restoring the whole host can hide a rollback. A TPM error or an invalid signature always stops recovery. Enable Required with ism security host StorageRecovery setState Required.
 
 Compare Current and Requested. For example, Inherit removes an individual exception so the protection follows the default fallback.
 
@@ -1339,6 +1353,8 @@ Review requested values with ism plan show. Support is checked on the target.
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/Target.cr) · [Glossary](#glossary)
 
 ### security target setstate (-s)
+
+Required StorageRecovery requests CONFIG_TCG_TPM through Implementations-Main. Verify the running host separately.
 
 The target kernel plan requests CONFIG_CGROUPS through ProcessContainment when ProcessIsolation is enabled. The running host must also provide the required hierarchy. A target setting cannot grant host permissions.
 
@@ -1744,6 +1760,8 @@ Confirm the target path before applying any changes.
 
 ### settings show (-s)
 
+Recovery path is a host setting. Automatic selects storage during plan resolution.
+
 Read the host paths first. Each shared setting appears once with Host and Target values side by side. When the target is the host, there is only one value column. For example, the target can use four build jobs while the host uses automatic selection.
 
 Display current settings for the host and target.
@@ -1771,6 +1789,24 @@ ism settings settargetpath /mnt/ism
 Choose a dedicated destination. Never assume that an empty directory is a mounted disk.
 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/SetTargetPath/SetTargetPath.cr) · [Glossary](#glossary)
+
+### settings setrecoverypath (-sr)
+
+On a live system, mount an independent writable Ext4 or XFS partition at /mnt/recovery first. Run ism settings setrecoverypath /mnt/recovery. Use ism settings setrecoverypath Automatic to return to automatic selection. Confirm the path with ism settings show. The path is checked again at execution. An ordinary directory on the live root cannot substitute for a mounted recovery partition.
+
+Automatic prefers the dedicated mount /run/ism/recovery and otherwise checks /var/lib/ism-storage. The location must use a writable direct block-backed Ext4 or XFS filesystem independent of the destination. Keep its directory and ancestors root-owned with no group or other write access. ISM checks mount identity and reserves a free-space margin of 16 MiB at checks. That margin does not guarantee space for the whole installation. Device-mapper, network and temporary recovery filesystems are excluded. A missing recovery drive stops publication.
+
+Choose Automatic or an existing absolute directory for storage recovery.
+
+`ism settings setrecoverypath [path]`
+
+```sh
+ism settings setrecoverypath /mnt/recovery
+```
+
+Mount the recovery drive first.
+
+[Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/SetRecoveryPath/SetRecoveryPath.cr) · [Glossary](#glossary)
 
 ## Host settings
 

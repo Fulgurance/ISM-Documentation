@@ -26,6 +26,8 @@
 
 ## Your first Installer.cr
 
+Let ISM manage child lifetimes. For example, run the compiler synchronously in build and keep output in the build directory. A detached helper can be stopped when its operation ends. Keep failure handling in ISM. Installer code cannot authorise an exception to ProcessIsolation.
+
 Leave terminal formatting to ISM. For example, pass compiler flags as plain arguments. ISM highlights flags in settings and formats the software name, installation stage and any failure. Keep colour escape sequences out of recipe values.
 
 ```crystal

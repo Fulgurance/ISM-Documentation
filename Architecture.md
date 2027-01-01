@@ -132,6 +132,12 @@ If storage changes would erase data, confirm the device independently and back u
 
 ## Storage and recovery
 
+Press Ctrl+C once and wait for ISM to exit. For example, during partitioning ISM lets the current tool finish, checks the result where possible and stops before the next destructive step. Another Ctrl+C does not force a stop. If registration has started, ISM can finish it. Check the storage state before retrying. Cancellation cannot undo a disk write.
+
+SIGINT, SIGTERM and SIGHUP request cancellation. ISM preserves the first signal and holds locks during cleanup. A verified checkpoint can be recorded before stopping. A busy step triggers a reminder after 30 seconds. If the machine loses power or ISM receives SIGKILL, cleanup may not run. Keep the journal and review the recovery decision with ism plan resolve.
+
+ProcessIsolation uses the existing security settings. Required needs a trusted, writable cgroup v2 hierarchy with cgroup.kill for supervised operations. Automatic can use child supervision alone when group support is unavailable and the fallback permits Reduced. ISM reports the reduction. Disabled keeps child adoption, targeted signalling and storage cancellation active.
+
 **Storage verification and isolation**
 
 For storage inspection on the managing host, provide Libblkid 2.41 or newer in the 2.x series, libseccomp.so.2, setpriv, Bubblewrap and 14 exclusive subordinate IDs for ism in both /etc/subuid and /etc/subgid. Check for overlaps before extending a range. The volume probe uses offset 13. ISM compiles it locally on first use. Keep lsblk for device discovery.
@@ -235,6 +241,10 @@ An additional installed version does not automatically need a first pass. Check 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Integrity/Bootstrap.cr) · [Glossary](#glossary)
 
 ## Task generation
+
+The command adopts orphaned descendants. A worker joins its assigned group before executing. For example, a download can finish while the FUSE process serving compilation analysis keeps running. Only command shutdown scans all remaining children. During ordinary shutdown ISM allows three seconds for cleanup before escalating. A protected storage step has no forced deadline.
+
+Storage tools run in separate sessions. Sequential tools in one storage transaction can reuse a group after it is empty. Independent workers use separate groups. An installer runtime passes its group to nested tasks. Without groups, adopted descendants may remain until command shutdown. Group management uses kernel memory and extra system calls, without a new persistent service or on-disk task cache.
 
 **Build identity**
 

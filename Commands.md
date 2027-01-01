@@ -454,6 +454,8 @@ Review the affected packages and versions before confirming.
 
 ### software install (-i)
 
+The command adopts orphaned descendants. A worker joins its assigned group before executing. For example, a download can finish while the FUSE process serving compilation analysis keeps running. Only command shutdown scans all remaining children. During ordinary shutdown ISM allows three seconds for cleanup before escalating. A protected storage step has no forced deadline.
+
 Install software and retain explicit requests in the plan.
 
 **If installer validation stops**
@@ -632,6 +634,8 @@ Check pending storage and software changes together before confirming.
 
 ### plan resolve (-r)
 
+SIGINT, SIGTERM and SIGHUP request cancellation. ISM preserves the first signal and holds locks during cleanup. A verified checkpoint can be recorded before stopping. A busy step triggers a reminder after 30 seconds. If the machine loses power or ISM receives SIGKILL, cleanup may not run. Keep the journal and review the recovery decision with ism plan resolve.
+
 Review each affected version separately. For example, the same advisory may have different fixes for two Python releases. Accepting the warning covers this plan only. Check the continuous list and totals before confirming installation.
 
 Apply the selected configuration.
@@ -707,6 +711,8 @@ Check the model and capacity. Device names can change after reboot.
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Storage/Show/Show.cr) · [Glossary](#glossary)
 
 ### storage plan (-p)
+
+Press Ctrl+C once and wait for ISM to exit. For example, during partitioning ISM lets the current tool finish, checks the result where possible and stops before the next destructive step. Another Ctrl+C does not force a stop. If registration has started, ISM can finish it. Check the storage state before retrying. Cancellation cannot undo a disk write.
 
 Review, replace, remove or save a storage proposal.
 
@@ -1132,6 +1138,8 @@ Host changes apply immediately. Use ism security show dependencypreverification 
 
 ### security host setstate (-s)
 
+ProcessIsolation uses the existing security settings. Required needs a trusted, writable cgroup v2 hierarchy with cgroup.kill for supervised operations. Automatic can use child supervision alone when group support is unavailable and the fallback permits Reduced. ISM reports the reduction. Disabled keeps child adoption, targeted signalling and storage cancellation active.
+
 Set Required, Automatic or Disabled.
 
 `ism security host <protection> setState <value>`
@@ -1331,6 +1339,8 @@ Review requested values with ism plan show. Support is checked on the target.
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/Target.cr) · [Glossary](#glossary)
 
 ### security target setstate (-s)
+
+The target kernel plan requests CONFIG_CGROUPS through ProcessContainment when ProcessIsolation is enabled. The running host must also provide the required hierarchy. A target setting cannot grant host permissions.
 
 Set Required, Automatic or Disabled.
 

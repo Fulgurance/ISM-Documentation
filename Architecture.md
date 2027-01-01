@@ -232,6 +232,12 @@ An additional installed version does not automatically need a first pass. Check 
 
 ## Task generation
 
+**Build identity**
+
+Crystal runs a local helper during compilation. Install the Libgit2 development files first (on Fedora 45, sudo dnf install libgit2_1.9-devel). The helper checks only the project root. The installed command reads constants, so it needs neither Git history nor a network connection.
+
+Source ID shows the first 24 hexadecimal digits of a SHA-512 digest over sorted project Crystal paths and their content hashes. It excludes compiler options and libraries. It helps compare sources and cannot authenticate an executable. Build from a trusted, stationary checkout.
+
 **Executable validation**
 
 ISM checks its own executable through /proc/self/exe before starting the command line. This catches build mistakes. It cannot prove that a replacement copy of ISM is trustworthy. Install the executable and matching sources from the same trusted build.

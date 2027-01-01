@@ -34,6 +34,12 @@ ism version show
 
 Check the installed version before following instructions for another branch.
 
+**Reading the build identity**
+
+Run ism version show to identify the build. Revision is the commit at compilation. Local changes means the checkout had edits or untracked files. Snapshot appears only for an exact tag on a clean checkout.
+
+For example, building on master and then switching your checkout to another branch leaves the installed command reporting master until you rebuild. Without usable Git metadata at build time, only Source ID appears.
+
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Version/Show/Show.cr) · [Glossary](#glossary)
 
 ### version switch (-sw)

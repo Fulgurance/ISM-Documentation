@@ -28,9 +28,15 @@ If you expected a new system under /mnt/ism and see / instead, stop. Select the 
 
 ## Finding software
 
+When only software preferences change within one command, ISM can verify and read the same signed generation again. For example, changing an option can require a second dependency calculation. ISM applies the new option to the original inputs. A missing or different generation requires a fresh scan. An invalid signature stops the operation.
+
+Catalogue format 4 includes a signed listing and the original declarations for records that require the full parser. This costs disk space but avoids reopening thousands of files during a settings refresh. A new command checks editable ports again because the signature alone cannot establish that those directories are unchanged. A writable load rebuilds an older authenticated format automatically. Resolve outstanding plans again after upgrading.
+
+The planner caches up to 256 parsed version ranges per software history. It still evaluates the current candidates. With sufficient memory, it asks the Crystal garbage collector for a 32 MiB heap, rising to 64 MiB when the selected and queued entries together reach 350. The hint is capped at one sixteenth of available memory after cgroup limits. Finite process data or address limits, or unavailable memory readings, leave normal heap growth in control. This is a sizing hint, not a limit on total memory use.
+
 ISM groups up to 16 records from the same port and file type into a Zstandard block. It checks the signature over the entire catalogue before reading the index, keeps one decompressed block at a time and loads provider records when needed. A change to one Zstd installer can reuse unchanged blocks. Adding a version can shift the later blocks in that group. A full rebuild follows a format change. Invalid signatures stop the operation.
 
-ISM checks port contents on each load. The generation covers version history, software records, installer code, public key files, security maps, configuration descriptors, advisories and compilation policies. The installation task compares its generation with the approved plan. For example, a changed Bash policy requires a new plan. Cached provider names narrow the search. ISM still applies version, option, architecture and administrator constraints when selecting providers.
+Each fresh command that loads the catalogue checks the port files. The generation covers the directory inventory, version history, software records, installers, public keys, security maps, configuration descriptors, advisories, compilation policies, language choices and time zones. The installation task compares its generation with the approved plan. For example, a changed Bash policy requires a new plan. Cached provider names narrow the search. ISM still applies version, option, architecture and administrator constraints when selecting providers.
 
 Synchronise Archivers-Main and Implementations-Main together. Zstd provides CatalogueCompression. For example, edit a local recipe in its original development folder, run ism port synchronize and resolve a new plan. ISM uses the staged copy. A local catalogue signature protects stored contents and does not establish trust in the original author.
 

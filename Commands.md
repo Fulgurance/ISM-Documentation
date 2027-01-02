@@ -1070,9 +1070,13 @@ Use a trusted repository. Synchronise it before searching for new releases.
 
 ### port synchronize (-sy)
 
+When only software preferences change within one command, ISM can verify and read the same signed generation again. For example, changing an option can require a second dependency calculation. ISM applies the new option to the original inputs. A missing or different generation requires a fresh scan. An invalid signature stops the operation.
+
+Catalogue format 4 includes a signed listing and the original declarations for records that require the full parser. This costs disk space but avoids reopening thousands of files during a settings refresh. A new command checks editable ports again because the signature alone cannot establish that those directories are unchanged. A writable load rebuilds an older authenticated format automatically. Resolve outstanding plans again after upgrading.
+
 Synchronise Archivers-Main and Implementations-Main together. Zstd provides CatalogueCompression. For example, edit a local recipe in its original development folder, run ism port synchronize and resolve a new plan. ISM uses the staged copy. A local catalogue signature protects stored contents and does not establish trust in the original author.
 
-ISM checks port contents on each load. The generation covers version history, software records, installer code, public key files, security maps, configuration descriptors, advisories and compilation policies. The installation task compares its generation with the approved plan. For example, a changed Bash policy requires a new plan. Cached provider names narrow the search. ISM still applies version, option, architecture and administrator constraints when selecting providers.
+Each fresh command that loads the catalogue checks the port files. The generation covers the directory inventory, version history, software records, installers, public keys, security maps, configuration descriptors, advisories, compilation policies, language choices and time zones. The installation task compares its generation with the approved plan. For example, a changed Bash policy requires a new plan. Cached provider names narrow the search. ISM still applies version, option, architecture and administrator constraints when selecting providers.
 
 Refresh the software catalogue from remote ports and local directories.
 

@@ -1046,6 +1046,8 @@ Use a trusted repository. Synchronise it before searching for new releases.
 
 ### port open (-o)
 
+Before opening an HTTPS port, obtain its .trust file through an independently trusted channel. Compare the URL, both public keys, renewal and validity in seconds, network scope and minimum master commit with the provider. Install it under /etc/ism/port-trust using the registered port name. For example, ProgrammingTools-Main.trust is required for ism port open https://github.com/Fulgurance/ProgrammingTools-Main. See Finding software in the architecture guide for library setup. Local Git sources use committed master. Plain local directories use their staged development recipes. Neither local mode establishes provider authenticity.
+
 In help examples the URL is a single command argument. In settings, the same address is displayed as a URL.
 
 Register a remote port by URL or a local port by directory.
@@ -1062,6 +1064,8 @@ Use a trusted repository. Synchronise it before searching for new releases.
 
 ### port close (-c)
 
+Closing a port removes its local snapshot and registration. Preserve any separate development work and keep the independently verified trust file for future registration.
+
 Close a registered port by name.
 
 `ism port close [portname]`
@@ -1075,6 +1079,8 @@ Use a trusted repository. Synchronise it before searching for new releases.
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Port/Close/Close.cr) · [Glossary](#glossary)
 
 ### port synchronize (-sy)
+
+Run ism port synchronize to refresh open ports. A failed port keeps its last published snapshot. Successful ports can advance independently. ISM reports failed ports and returns a failure status. Check dependency resolution again before installing. An expired checkpoint blocks a new refresh. Existing verified files remain accessible. Ask the provider to renew, check the clock and retry. An unsigned existing remote checkout requires a fresh registration. Preserve local edits outside ISM before closing a port.
 
 When only software preferences change within one command, ISM can verify and read the same signed generation again. For example, changing an option can require a second dependency calculation. ISM applies the new option to the original inputs. A missing or different generation requires a fresh scan. An invalid signature stops the operation.
 
@@ -1097,6 +1103,8 @@ Refreshes open repositories. Check pending defaults again if new providers becam
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Port/Synchronize/Synchronize.cr) · [Glossary](#glossary)
 
 ### port search (-s)
+
+Run ism port search ProgrammingTools to inspect the publication signature, freshness protection, renewal interval and expiry. For example, a six-hour renewal can be overdue while its one-day checkpoint is still valid. Freshness describes the validity window, not the strength of the signature. Very high covers up to 1 day, high up to 7, moderate up to 30, limited up to 90 and low beyond 90. Unlimited has no expiry protection. A valid old release can be replayed on a fresh system.
 
 Search registered ports by full or partial name.
 

@@ -28,6 +28,64 @@ If you expected a new system under /mnt/ism and see / instead, stop. Select the 
 
 ## Finding software
 
+On a fresh trusted x86-64 host, install Libgit2 1.9 development files, Bubblewrap with --ro-bind-fd, setpriv, Crystal, a current CA bundle and the matching ISM sources. The repository reader uses the existing subordinate identity range. First verify the host libraries through a trusted installation. Generate an inventory from a temporary build with the same compiler and linker options as the reader. Review every path and digest before installing it. A digest taken from a compromised host cannot establish trust.
+
+```sh
+cd ~/Documents/ISM
+work=$(mktemp -d)
+crystal build ISM/Core/Repository/Runtime/Runtime.cr --release --link-flags="-fuse-ld=bfd -Wl,-z,relro,-z,now,-z,noexecstack -pie" -o "$work/reader"
+set -euo pipefail
+env -i /lib64/ld-linux-x86-64.so.2 --list "$work/reader" |
+  awk '$2 == "=>" && $3 ~ /^\// {print $3} $1 ~ /^\// {print $1}' |
+  sort -u | while read -r path; do
+    printf '%s %s Automatic\n' "$(sha512sum "$path" | cut -d' ' -f1)" "$path"
+  done > "$work/libraries"
+cat "$work/libraries"
+```
+
+After reviewing the manifest, copy the verified public trust file into the current directory and install both files. Repeat the last command with each required port name.
+
+```sh
+sudo install -d -o root -g root -m 0755 /etc/ism/port-trust
+sudo install -o root -g root -m 0644 "$work/libraries" /etc/ism/port-trust/libraries
+sudo install -o root -g root -m 0644 ProgrammingTools-Main.trust /etc/ism/port-trust/
+```
+
+Before opening an HTTPS port, obtain its .trust file through an independently trusted channel. Compare the URL, both public keys, renewal and validity in seconds, network scope and minimum master commit with the provider. Install it under /etc/ism/port-trust using the registered port name. For example, ProgrammingTools-Main.trust is required for ism port open https://github.com/Fulgurance/ProgrammingTools-Main. See Finding software in the architecture guide for library setup. Local Git sources use committed master. Plain local directories use their staged development recipes. Neither local mode establishes provider authenticity.
+
+The trust directory and files must be root-owned, free of symlinks and protected from group and other writes. Each port file contains one space-separated line. Use the exact HTTPS URL without a trailing .git, two different 64-digit hexadecimal Ed25519 public keys (publication then checkpoint), renewal seconds, validity seconds, public or one authorised private IPv4 address, and a 40-digit bootstrap commit. For example, 21600 86400 means renew every six hours and expire after one day. Use 0 for on-publication renewal. Unlimited requires the literal Unlimited in the administrator file, a signed validity of zero and confirmation on initial opening. Review changes independently before replacing any trust file. Keep your prior minimum commit unless you have verified a new one. No automatic key rotation, history reset or migration is performed.
+
+Each libraries line lists a SHA-512 digest, an absolute library path and Automatic, Verity or Sealed. Automatic pins a descriptor for an existing SHA-512 fs-verity file or uses a sealed copy. Verity requires the kernel proof. Sealed requires memory seals and more memory. Both compare the approved file digest. The reader sees only the listed library names under /lib64. A digest mismatch stops the operation. After a legitimate library upgrade, inspect and regenerate the manifest before retrying. ISM never enables verity on a system library. Keep the loader and the complete dependency list, including the Crystal runtime libraries reported on your host.
+
+The restricted Crystal downloader pins a resolved IPv4 address, checks the TLS hostname, rejects redirects and streams Git smart HTTP through a 64 KiB buffer. A separate offline Bubblewrap task uses Libgit2 to read a temporary bare object database. It receives a bounded pack and exports regular files only. A first open at the pinned revision uses shallow history. Changed heads request full history to prove ancestry. An unchanged source requests only the publication branch. Pack and output limits are 256 MiB, with at most 200,000 transmitted files of at most 16 MiB each. Large histories, IPv6-only hosts, credential prompts and unsupported Git transports cannot synchronise with this implementation.
+
+A matching Git subtree allows reuse of a previously authenticated directory. ISM rechecks the complete staged SHA-512 inventory including modes and paths. This costs an additional scan. The port lock and Linux renameat2 exchange publish one validated directory at a time. Temporary packs and bare databases are discarded, leaving materialised recipe files for the catalogue. No persistent Git worktree or Git object cache is kept. Synchronisation starts with up to two workers, grows on success and halves on failure, with a ceiling of four and a processor limit. Authentication failures never select a weaker transport. A directory exchange does not make multiple repositories or separate keyring writes one durable transaction.
+
+Run ism port synchronize to refresh open ports. A failed port keeps its last published snapshot. Successful ports can advance independently. ISM reports failed ports and returns a failure status. Check dependency resolution again before installing. An expired checkpoint blocks a new refresh. Existing verified files remain accessible. Ask the provider to renew, check the clock and retry. An unsigned existing remote checkout requires a fresh registration. Preserve local edits outside ISM before closing a port.
+
+Run ism port search ProgrammingTools to inspect the publication signature, freshness protection, renewal interval and expiry. For example, a six-hour renewal can be overdue while its one-day checkpoint is still valid. Freshness describes the validity window, not the strength of the signature. Very high covers up to 1 day, high up to 7, moderate up to 30, limited up to 90 and low beyond 90. Unlimited has no expiry protection. A valid old release can be replayed on a fresh system.
+
+Provider procedure for the Fulgurance repositories. Use a trusted workstation and keep the publication key offline between approvals. The separate update-ism-ports and publish-port tools use Bash, Python 3, Git and OpenSSL on the provider side. ISM clients use Crystal and native libraries. Run the following once in a fresh directory. Never overwrite existing signing keys or copy private keys to clients.
+
+```sh
+set -e
+umask 077
+keys="$HOME/.config/ism-port-signing"
+mkdir -p "$HOME/.config"
+mkdir "$keys"
+openssl genpkey -algorithm ED25519 -out "$keys/publication.pem"
+openssl pkey -in "$keys/publication.pem" -pubout -out "$keys/publication.pub"
+openssl genpkey -algorithm ED25519 -out "$keys/checkpoint.pem"
+update-ism-ports --dry-run
+update-ism-ports --local-only
+```
+
+Review master and ism-publication on every affected repository. The second branch stores Publication.bin. Distribute only the verified public/*.trust files through a trusted channel. When ready, the provider runs update-ism-ports --push-only. Both branches must update atomically per repository. Earlier repositories can succeed before a later failure. The default invocation still commits and publishes. The --local-only option can commit all pending port edits. Review --dry-run first.
+
+For automated renewal use a separate trusted provider checkout with the current approved heads, publication.pub and checkpoint.pem only. Set ISM_PORT_KEYS to its protected key directory. Run update-ism-ports --renew every six hours, then update-ism-ports --push-only only after success. Monitor failures before the 24-hour limit. No schedule is installed by ISM. Use --approve on the signing workstation before the longer approval expires (90 days or the validity interval, whichever is longer). Renewals cannot extend that expiry. Never give the renewal job the publication private key.
+
+A provider may place two integers in a file named after the port under ISM_PORT_KEYS. For example, ProgrammingTools-Main.policy containing 604800 1209600 selects weekly renewal with two-week validity. A frequency of zero selects OnPublication. For unlimited validity use 0 0 and --approve-unlimited locally. Unlimited allows indefinite replay and still requires signatures. A compromised timer could refresh an older, still-approved revision for a client without a newer trusted anchor. Protect the local state, time source and independently distributed trust files. For a legitimate rewritten history stop and verify the new minimum revision out of band before deliberately re-registering on a fresh target.
+
 When only software preferences change within one command, ISM can verify and read the same signed generation again. For example, changing an option can require a second dependency calculation. ISM applies the new option to the original inputs. A missing or different generation requires a fresh scan. An invalid signature stops the operation.
 
 Catalogue format 4 includes a signed listing and the original declarations for records that require the full parser. This costs disk space but avoids reopening thousands of files during a settings refresh. A new command checks editable ports again because the signature alone cannot establish that those directories are unchanged. A writable load rebuilds an older authenticated format automatically. Resolve outstanding plans again after upgrading.

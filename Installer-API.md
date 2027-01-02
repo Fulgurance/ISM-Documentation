@@ -26,6 +26,8 @@
 
 ## Your first Installer.cr
 
+A managed port authenticates the exact committed master tree. For example, a change to Installer.cr or an executable bit requires a new signed approval even when the software version is unchanged. Keep only regular files and directories in a published port. Symlinks, submodules and reserved metadata names are rejected. Publish the new recipe, security maps, configuration and policies together. Keep signing keys and Publication.bin outside the recipe tree. Installer code receives no repository credentials or new privileges.
+
 Keep the recipe and its security declarations together. For example, if Installer.cr changes after a plan was approved, resolve the plan again. ISM reads the installer type from the captured recipe when available. Changes to Locales.inf or Timezones.inf also invalidate the generation, even when no version number changed.
 
 Declare every additional archive in ADDITIONALSOURCES. For example, if a compiler needs a separate library archive, ISM waits for both verified inputs before extraction. Keep the download policy in the host settings. Leave retries, speed checks and cache publication to ISM.

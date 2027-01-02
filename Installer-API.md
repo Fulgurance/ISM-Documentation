@@ -26,6 +26,8 @@
 
 ## Your first Installer.cr
 
+Declare every additional archive in ADDITIONALSOURCES. For example, if a compiler needs a separate library archive, ISM waits for both verified inputs before extraction. Keep the download policy in the host settings. Leave retries, speed checks and cache publication to ISM.
+
 Keep credential entry in ISM. For example, an installer that needs a disk to be opened must leave the prompt to the storage plan. Never put a password in an installer argument, environment variable, diagnostic or build log. The terminal guard and confidential buffers are internal facilities.
 
 Keep recovery under ISM control. For example, if an installation stops after volume activation, the administrator reviews ism plan resolve. An Installer.cr recipe must never format a disk, read recovery credentials, remove a journal or retry storage operations. Stage package files normally and let failures reach the installation handler.

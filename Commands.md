@@ -458,6 +458,10 @@ Review the affected packages and versions before confirming.
 
 ### software install (-i)
 
+While the build waits for sources, ISM prioritises the whole set, including additions. It briefly stops reading future transfers and compares progress over intervals of at least half a second. A gain of 15% or more extends the pause by up to three seconds. For example, a mirror with a separate speed cap per connection can keep downloading the next archive when pausing it does not help. Buffered data can delay the effect. ISM keeps no speed history between runs.
+
+Before starting transfers, ISM protects partial files in the current queue and removes older unused partial files first under storage pressure. The policy targets at most 15% of filesystem capacity for partial files and 10% free after reserving the current downloads. Active files take priority over these targets. A complete partial file still needs independent SHA-512 verification. A wrong digest stops installation.
+
 The command adopts orphaned descendants. A worker joins its assigned group before executing. For example, a download can finish while the FUSE process serving compilation analysis keeps running. Only command shutdown scans all remaining children. During ordinary shutdown ISM allows three seconds for cleanup before escalating. A protected storage step has no forced deadline.
 
 Install software and retain explicit requests in the plan.
@@ -1065,6 +1069,10 @@ Use a trusted repository. Synchronise it before searching for new releases.
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Port/Close/Close.cr) · [Glossary](#glossary)
 
 ### port synchronize (-sy)
+
+Synchronise Archivers-Main and Implementations-Main together. Zstd provides CatalogueCompression. For example, edit a local recipe in its original development folder, run ism port synchronize and resolve a new plan. ISM uses the staged copy. A local catalogue signature protects stored contents and does not establish trust in the original author.
+
+ISM checks port contents on each load. The generation covers version history, software records, installer code, public key files, security maps, configuration descriptors, advisories and compilation policies. The installation task compares its generation with the approved plan. For example, a changed Bash policy requires a new plan. Cached provider names narrow the search. ISM still applies version, option, architecture and administrator constraints when selecting providers.
 
 Refresh the software catalogue from remote ports and local directories.
 
@@ -1777,6 +1785,10 @@ Confirm the target path before applying any changes.
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Settings/Settings.cr) · [Glossary](#glossary)
 
 ### settings show (-s)
+
+In the GENERAL section of /var/ism/settings/Settings.inf on the managing host, downloadInactivityTimeout accepts Automatic or a positive whole number followed by s, m or h, up to 24h. Automatic allows 120 seconds without incoming data. For example, use 5m for a connection with long interruptions. A separate 30-second connection timeout still applies. There is no time limit for the whole archive.
+
+Set minimumDownloadSpeed to Automatic, Disabled or a positive whole rate such as 4KiB/s. Units are B/s, KiB/s and MiB/s. Only an explicit rate can interrupt a progressing transfer for low speed. ISM checks it over active intervals of at least 30 seconds. An interrupted file can resume on a later run. Disabled keeps inactivity detection.
 
 Recovery path is a host setting. Automatic selects storage during plan resolution.
 

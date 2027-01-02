@@ -28,6 +28,12 @@ If you expected a new system under /mnt/ism and see / instead, stop. Select the 
 
 ## Finding software
 
+ISM groups up to 16 records from the same port and file type into a Zstandard block. It checks the signature over the entire catalogue before reading the index, keeps one decompressed block at a time and loads provider records when needed. A change to one Zstd installer can reuse unchanged blocks. Adding a version can shift the later blocks in that group. A full rebuild follows a format change. Invalid signatures stop the operation.
+
+ISM checks port contents on each load. The generation covers version history, software records, installer code, public key files, security maps, configuration descriptors, advisories and compilation policies. The installation task compares its generation with the approved plan. For example, a changed Bash policy requires a new plan. Cached provider names narrow the search. ISM still applies version, option, architecture and administrator constraints when selecting providers.
+
+Synchronise Archivers-Main and Implementations-Main together. Zstd provides CatalogueCompression. For example, edit a local recipe in its original development folder, run ism port synchronize and resolve a new plan. ISM uses the staged copy. A local catalogue signature protects stored contents and does not establish trust in the original author.
+
 ```sh
 ism software search ssh
 ```
@@ -199,6 +205,14 @@ An interrupted operation can leave a partially changed disk. Follow the recovery
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Storage/Transaction/Recovery.cr) · [Glossary](#glossary)
 
 ## Trusted downloads
+
+In the GENERAL section of /var/ism/settings/Settings.inf on the managing host, downloadInactivityTimeout accepts Automatic or a positive whole number followed by s, m or h, up to 24h. Automatic allows 120 seconds without incoming data. For example, use 5m for a connection with long interruptions. A separate 30-second connection timeout still applies. There is no time limit for the whole archive.
+
+Set minimumDownloadSpeed to Automatic, Disabled or a positive whole rate such as 4KiB/s. Units are B/s, KiB/s and MiB/s. Only an explicit rate can interrupt a progressing transfer for low speed. ISM checks it over active intervals of at least 30 seconds. An interrupted file can resume on a later run. Disabled keeps inactivity detection.
+
+While the build waits for sources, ISM prioritises the whole set, including additions. It briefly stops reading future transfers and compares progress over intervals of at least half a second. A gain of 15% or more extends the pause by up to three seconds. For example, a mirror with a separate speed cap per connection can keep downloading the next archive when pausing it does not help. Buffered data can delay the effect. ISM keeps no speed history between runs.
+
+Before starting transfers, ISM protects partial files in the current queue and removes older unused partial files first under storage pressure. The policy targets at most 15% of filesystem capacity for partial files and 10% free after reserving the current downloads. Active files take priority over these targets. A complete partial file still needs independent SHA-512 verification. A wrong digest stops installation.
 
 ```sh
 ism security show sourceauthentication

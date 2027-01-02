@@ -424,6 +424,10 @@ Review the current value and its history before editing a service setting.
 
 ### software editconfiguration (-edc)
 
+ISM displays no password characters or asterisks. Type the passphrase and press Enter. Ctrl+Z at a confidential prompt clears the unfinished value and stops ISM. After fg, enter the entire value again. Ctrl+C cancels the prompt. A suspended ordinary editor cancels its current entry on return.
+
+For example, ISM sends disk credentials through a pipe to cryptsetup. The kernel and external libraries control their own copies. A configuration value that must be written to a file enters the ordinary configuration editor after confirmation. This protection does not encrypt configuration files or prevent a compromised manager from changing page permissions.
+
 Edit multiple settings interactively and review them before saving.
 
 `ism software [softwarename] editconfiguration`
@@ -633,6 +637,10 @@ Check pending storage and software changes together before confirming.
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Plan/Show/Show.cr) · [Glossary](#glossary)
 
 ### plan resolve (-r)
+
+ISM displays no password characters or asterisks. Type the passphrase and press Enter. Ctrl+Z at a confidential prompt clears the unfinished value and stops ISM. After fg, enter the entire value again. Ctrl+C cancels the prompt. A suspended ordinary editor cancels its current entry on return.
+
+For example, a killed foreground disk prompt can leave echo off. The guard attempts restoration while the shell session still owns the terminal. It cannot guarantee restoration after session loss, simultaneous loss of both processes or a foreground change during restoration. Reconnect if necessary. In an affected shell, type stty sane and press Enter. Never type a secret into an uncertain prompt.
 
 After interruption, use the same target path and recovery mount, inspect the disk with ism storage show and run ism plan resolve. ISM checks identities and asks before resuming. For example, a verified LUKS2 container is reopened with its disk passphrase. A power cut during formatting leaves uncertain evidence. Stop and investigate that disk. Never delete records to force a retry. Recovery cannot restore erased data.
 
@@ -1102,6 +1110,8 @@ Use host for the running machine and target for the system you are preparing.
 
 ### security show (-s)
 
+Run ism security show ConfidentialMemory to inspect the mandatory layer. The host needs libsodium.so.26 for the default allocator, plus libseccomp.so.2 and Linux terminal support for interactive input. A missing guard or unsafe terminal stops input. The installation target and the running host have separate settings.
+
 Display policy values or explain one protection.
 
 `ism security show [protection]`
@@ -1166,6 +1176,8 @@ Required stops if unavailable. Automatic follows fallback rules. Disabled skips 
 
 ### security host setfallback (-sf)
 
+Locking is required by default. A global Reduced policy does not authorise unlocked memory. Only ism security host ConfidentialMemory setFallback Reduced allows this exception. Unlocked pages may reach swap. Interactive secrets require confirmation and signing operations report reduced protection. Restore the stricter policy with ism security host ConfidentialMemory setFallback Equivalent. Protection or integrity errors stop the operation.
+
 StorageRecovery defaults to Automatic. Required needs a provisioned TPM. Without provisioning, Automatic stops unless you explicitly authorise a reduced fallback with ism security host StorageRecovery setFallback Reduced. This keeps signed records, but restoring the whole host can hide a rollback. A TPM error or an invalid signature always stops recovery. Enable Required with ism security host StorageRecovery setState Required.
 
 Compare Current and Requested. For example, Inherit removes an individual exception so the protection follows the default fallback.
@@ -1198,6 +1210,8 @@ Restores Equivalent and clears all fallback exceptions in this scope, including 
 
 ### security host setimplementation (-si)
 
+Automatic starts with Libsodium. For example, ism security host ConfidentialMemory setImplementation ProtectedMemory selects the experimental Linux allocator. Use ism security host ConfidentialMemory setImplementation Automatic to restore the default. ProtectedMemory uses guard pages and a checked boundary marker. It has less independent validation. Portable recovery cryptography still needs Libsodium.
+
 Select an implementation or restore Automatic.
 
 `ism security host <protection> setImplementation <value>`
@@ -1211,6 +1225,8 @@ WorkspaceIntegrity tries BtrfsSnapshot, Reflink and PrivateCopy. All verify the 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Host/SetImplementation/SetImplementation.cr) · [Glossary](#glossary)
 
 ### security host addalternative (-a)
+
+For example, ism security host ConfidentialMemory addAlternative ProtectedMemory allows the native allocator if the preferred library cannot be loaded and fallback is permitted. This does not authorise unlocked memory. Removing this alternative prevents that automatic switch.
 
 Prepare an additional implementation.
 
@@ -1399,6 +1415,8 @@ Restores Equivalent and clears all fallback exceptions in this scope, including 
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Security/Target/ResetFallback/ResetFallback.cr) · [Glossary](#glossary)
 
 ### security target setimplementation (-si)
+
+For example, ism security target ConfidentialMemory setImplementation Libsodium selects the guarded allocator for the target. Synchronise Implementations-Main and SecurityLibraries-Main first.
 
 Check the protection name above the table. Changing Strace to Automatic asks ISM to choose the implementation again. The host policy still governs the current installation.
 

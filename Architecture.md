@@ -132,6 +132,12 @@ If storage changes would erase data, confirm the device independently and back u
 
 ## Storage and recovery
 
+ISM displays no password characters or asterisks. Type the passphrase and press Enter. Ctrl+Z at a confidential prompt clears the unfinished value and stops ISM. After fg, enter the entire value again. Ctrl+C cancels the prompt. A suspended ordinary editor cancels its current entry on return.
+
+Before changing input mode, ISM saves the terminal settings and waits for a temporary guard in a separate process group. The guard has no permanent service or executable. A system call filter permits only channel I/O, a limited set of terminal operations and exit. If the manager dies, the guard checks the foreground group, session and expected input mode before attempting restoration.
+
+For example, a killed foreground disk prompt can leave echo off. The guard attempts restoration while the shell session still owns the terminal. It cannot guarantee restoration after session loss, simultaneous loss of both processes or a foreground change during restoration. Reconnect if necessary. In an affected shell, type stty sane and press Enter. Never type a secret into an uncertain prompt.
+
 On a live system, mount an independent writable Ext4 or XFS partition at /mnt/recovery first. Run ism settings setrecoverypath /mnt/recovery. Use ism settings setrecoverypath Automatic to return to automatic selection. Confirm the path with ism settings show. The path is checked again at execution. An ordinary directory on the live root cannot substitute for a mounted recovery partition.
 
 Automatic prefers the dedicated mount /run/ism/recovery and otherwise checks /var/lib/ism-storage. The location must use a writable direct block-backed Ext4 or XFS filesystem independent of the destination. Keep its directory and ancestors root-owned with no group or other write access. ISM checks mount identity and reserves a free-space margin of 16 MiB at checks. That margin does not guarantee space for the whole installation. Device-mapper, network and temporary recovery filesystems are excluded. A missing recovery drive stops publication.
@@ -348,6 +354,14 @@ DependencyPreverification reads each protected file or image before use in Requi
 
 ## Security settings
 
+Run ism security show ConfidentialMemory to inspect the mandatory layer. The host needs libsodium.so.26 for the default allocator, plus libseccomp.so.2 and Linux terminal support for interactive input. A missing guard or unsafe terminal stops input. The installation target and the running host have separate settings.
+
+Automatic starts with Libsodium. For example, ism security host ConfidentialMemory setImplementation ProtectedMemory selects the experimental Linux allocator. Use ism security host ConfidentialMemory setImplementation Automatic to restore the default. ProtectedMemory uses guard pages and a checked boundary marker. It has less independent validation. Portable recovery cryptography still needs Libsodium.
+
+Protected allocations exclude data pages from child inheritance and ordinary core dumps. Access is exclusive. Pages are inaccessible between uses, readable during consumption and writable during input. ISM clears and releases each buffer. A password, a signing seed and a derived recovery key each have their own lifetime. The selected method is recorded when a log session is active.
+
+For example, ISM sends disk credentials through a pipe to cryptsetup. The kernel and external libraries control their own copies. A configuration value that must be written to a file enters the ordinary configuration editor after confirmation. This protection does not encrypt configuration files or prevent a compromised manager from changing page permissions.
+
 ```sh
 ism security host
 ```
@@ -507,6 +521,10 @@ Find the signed session with showCompilationPolicyHistory. Run ism tools generat
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/CommandLine/CompilationAnalysis.cr) · [Glossary](#glossary)
 
 ## Choosing a fallback
+
+Locking is required by default. A global Reduced policy does not authorise unlocked memory. Only ism security host ConfidentialMemory setFallback Reduced allows this exception. Unlocked pages may reach swap. Interactive secrets require confirmation and signing operations report reduced protection. Restore the stricter policy with ism security host ConfidentialMemory setFallback Equivalent. Protection or integrity errors stop the operation.
+
+For example, ism security host ConfidentialMemory addAlternative ProtectedMemory allows the native allocator if the preferred library cannot be loaded and fallback is permitted. This does not authorise unlocked memory. Removing this alternative prevents that automatic switch.
 
 ```sh
 ism security host compilationmeasurement setFallback equivalent

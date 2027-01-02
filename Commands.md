@@ -844,6 +844,8 @@ Search for the component value first. Check the pending plan after changing it.
 
 ### component show (-s)
 
+Run ism component Linker show to inspect the preference. Automatic lets ISM select a driver for each applicable phase. Use ism component Linker setDefault Binutils to prefer GNU BFD.
+
 View current selections.
 
 `ism component [name] show`
@@ -913,6 +915,10 @@ Search for the component value first. Check the pending plan after changing it.
 [Source](https://github.com/Fulgurance/ISM/blob/master/ISM/Option/Component/Disable/Disable.cr) · [Glossary](#glossary)
 
 ### component setDefault (-sd)
+
+Automatic is the default for new Linker selections. Existing explicit choices remain in effect. Run ism component Linker setDefault Automatic to use package recommendations again. Review the change with ism plan show before running ism plan resolve.
+
+For example, if a package recommends Wild and permits Mold, an explicit Mold selection wins. If a second rule permits only Bfd during staged installation and both lists allow it, ISM uses Bfd for that phase. Changing a recommendation alone leaves installed binaries in place.
 
 Select the sole choice or enable a preferred choice.
 

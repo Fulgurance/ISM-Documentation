@@ -69,6 +69,20 @@ An asterisk introduces named arguments. An equals sign in a signature gives the 
 
 ## Build requirements
 
+Place one optional recommendedLinker beside allowedLinkers in the same BUILDREQUIREMENTS item. Use the exact driver name from the list. A single allowed driver is implicit. For GNU BFD use Bfd in the descriptor and Binutils in the component command.
+
+```yaml
+BUILDREQUIREMENTS
+    allowedLinkers: Bfd, Lld, Mold, Wild
+    recommendedLinker: Wild
+```
+
+ISM intersects the allowedLinkers lists that apply to each phase, pass and option. A bootstrap pass requires Bfd. For native builds an allowed administrator choice takes priority, followed by an eligible recommendedLinker, then the first permitted driver in Bfd, Lld, Mold, Wild order. With no matching list, the recipe keeps its own settings. An empty intersection or competing eligible recommendations stops planning.
+
+For example, if a package recommends Wild and permits Mold, an explicit Mold selection wins. If a second rule permits only Bfd during staged installation and both lists allow it, ISM uses Bfd for that phase. Changing a recommendation alone leaves installed binaries in place.
+
+Before recommending a linker for a new release, compare the same build targets with all permitted drivers. Check hardening, exported symbols, dependencies and runtime behaviour against Bfd. If the build ignores the selection or the evidence is inconclusive, omit the recommendation. ISM does no automatic performance profiling.
+
 **Files shared between phases**
 
 An offline installation uses a private mount namespace on a dedicated thread. Once the chroot is ready, Prepare, Configure, Build and PrepareInstallation each get a fresh view of /run, /tmp, /dev/shm and /dev/pts. ISM keeps the parent device, proc and sys mounts within the transaction. Mount isolation alone does not isolate the underlying devices. The existing build isolation policy still applies.

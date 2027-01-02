@@ -248,6 +248,14 @@ Two archives from one package can unpack together. They share up to six decoder 
 
 ## Ordering builds
 
+Automatic is the default for new Linker selections. Existing explicit choices remain in effect. Run ism component Linker setDefault Automatic to use package recommendations again. Review the change with ism plan show before running ism plan resolve.
+
+ISM intersects the allowedLinkers lists that apply to each phase, pass and option. A bootstrap pass requires Bfd. For native builds an allowed administrator choice takes priority, followed by an eligible recommendedLinker, then the first permitted driver in Bfd, Lld, Mold, Wild order. With no matching list, the recipe keeps its own settings. An empty intersection or competing eligible recommendations stops planning.
+
+For example, if a package recommends Wild and permits Mold, an explicit Mold selection wins. If a second rule permits only Bfd during staged installation and both lists allow it, ISM uses Bfd for that phase. Changing a recommendation alone leaves installed binaries in place.
+
+Before recommending a linker for a new release, compare the same build targets with all permitted drivers. Check hardening, exported symbols, dependencies and runtime behaviour against Bfd. If the build ignores the selection or the evidence is inconclusive, omit the recommendation. ISM does no automatic performance profiling.
+
 ```sh
 ism software Python show
 ```
